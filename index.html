@@ -4,11 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>The Setting Club 👑 | Connect, Match & Chat</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <script>
@@ -41,7 +38,6 @@
       min-height: 100vh;
     }
 
-    /* Mobile-first App Frame */
     .app-shell {
       width: 100%;
       max-width: 440px;
@@ -54,7 +50,6 @@
       box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
     }
 
-    /* Layered Animated Orange/Red Wave Header */
     .wave-header {
       position: relative;
       background: linear-gradient(135deg, #c22e00 0%, #ff5a00 50%, #ff2d55 100%);
@@ -84,7 +79,6 @@
       100% { transform: translate(16px, -12px) scale(1.08); }
     }
 
-    /* Screen Transitions */
     .screen { display: none; animation: screenIn 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
     .screen.active { display: flex; flex-direction: column; }
     @keyframes screenIn {
@@ -92,7 +86,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* OTP Box Physics */
     .otp-input {
       width: 46px;
       height: 58px;
@@ -118,7 +111,6 @@
       background: #fef2f2;
     }
 
-    /* Shake Animation on Wrong OTP */
     .shake { animation: shakeX 0.45s cubic-bezier(.36,.07,.19,.97) both; }
     @keyframes shakeX {
       10%, 90% { transform: translate3d(-3px, 0, 0); }
@@ -127,7 +119,6 @@
       40%, 60% { transform: translate3d(7px, 0, 0); }
     }
 
-    /* Morphing Pill Spinner */
     .pill-spinner {
       position: relative;
       width: 112px;
@@ -151,7 +142,6 @@
       50% { opacity: 0.25; transform: rotate(var(--rot)) scale(0.72); }
     }
 
-    /* Verified Badge Morph */
     .verified-badge {
       width: 112px;
       height: 112px;
@@ -189,7 +179,6 @@
       to { width: 100%; }
     }
 
-    /* Toast */
     #toastBox {
       position: fixed;
       top: 16px;
@@ -201,7 +190,6 @@
     }
     #toastBox.show { transform: translateX(-50%) translateY(0); }
 
-    /* Center Floating Match Tab Pulse */
     .match-fab {
       box-shadow: 0 8px 22px rgba(255, 90, 0, 0.45);
     }
@@ -216,7 +204,7 @@
     <button id="toastActionBtn" type="button" class="hidden text-amber-300 underline font-bold ml-1">Open</button>
   </div>
 
-  <!-- Hidden Inline SVG Sprite: Official Setting Club Logo -->
+  <!-- Hidden Inline SVG Sprite: Default Official Logo -->
   <svg class="hidden" xmlns="http://www.w3.org/2000/svg">
     <symbol id="tsc-logo-svg" viewBox="0 0 120 120">
       <rect width="120" height="120" rx="28" fill="#ff5a00"/>
@@ -249,7 +237,10 @@
           <div class="wave-blob wave-blob-2"></div>
 
           <div class="relative z-10 flex items-center gap-3 mb-7 cursor-pointer select-none" onclick="logoTap()">
-            <svg class="w-12 h-12 rounded-2xl shadow-xl border-2 border-white/40"><use href="#tsc-logo-svg"></use></svg>
+            <div class="w-12 h-12 rounded-2xl shadow-xl border-2 border-white/40 overflow-hidden bg-[#ff5a00] flex items-center justify-center flex-shrink-0">
+              <svg id="authLogoSvg" class="w-full h-full"><use href="#tsc-logo-svg"></use></svg>
+              <img id="authLogoImg" src="" alt="The Setting Club" class="hidden w-full h-full object-cover" />
+            </div>
             <div>
               <span class="font-black tracking-tight text-xl leading-none block">The Setting Club</span>
               <span class="text-[11px] text-amber-200 font-semibold">2027 Mein Single Mat Rehna! 👑</span>
@@ -277,14 +268,67 @@
                   <input id="authName" type="text" placeholder="e.g. Aarav Verma" class="w-full pl-11 pr-4 py-3 rounded-2xl border border-orange-200 bg-orange-50/40 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm font-medium transition" />
                 </div>
               </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="text-xs font-bold text-slate-600 ml-1 block mb-1">Phone</label>
-                  <input id="authPhone" type="tel" placeholder="9876543210" class="w-full px-3.5 py-3 rounded-2xl border border-orange-200 bg-orange-50/40 focus:bg-white focus:border-orange-500 outline-none text-sm font-medium transition" />
+
+              <!-- Fixed +91 and 10-digit ONLY Phone Input -->
+              <div>
+                <label class="text-xs font-bold text-slate-600 ml-1 block mb-1">Phone Number (10 digits)</label>
+                <div class="flex items-center rounded-2xl border border-orange-200 bg-orange-50/40 focus-within:bg-white focus-within:border-orange-500 focus-within:ring-4 focus-within:ring-orange-100 overflow-hidden transition">
+                  <span class="px-3.5 py-3 bg-orange-100/70 text-orange-800 font-extrabold text-sm border-r border-orange-200 select-none flex items-center gap-1">
+                    🇮🇳 +91
+                  </span>
+                  <input id="authPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="9876543210"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);"
+                    class="flex-1 px-3.5 py-3 bg-transparent outline-none text-sm font-semibold tracking-wider" />
                 </div>
+              </div>
+
+              <!-- City & State Dropdown -->
+              <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="text-xs font-bold text-slate-600 ml-1 block mb-1">City</label>
                   <input id="authCity" type="text" placeholder="Ludhiana" class="w-full px-3.5 py-3 rounded-2xl border border-orange-200 bg-orange-50/40 focus:bg-white focus:border-orange-500 outline-none text-sm font-medium transition" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600 ml-1 block mb-1">State</label>
+                  <select id="authState" class="w-full px-3 py-3 rounded-2xl border border-orange-200 bg-orange-50/40 focus:bg-white focus:border-orange-500 outline-none text-sm font-medium transition">
+                    <option value="">Select State</option>
+                    <option value="Punjab">Punjab</option>
+                    <option value="Haryana">Haryana</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Chandigarh">Chandigarh</option>
+                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                    <option value="Rajasthan">Rajasthan</option>
+                    <option value="Maharashtra">Maharashtra</option>
+                    <option value="Gujarat">Gujarat</option>
+                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                    <option value="Bihar">Bihar</option>
+                    <option value="Jharkhand">Jharkhand</option>
+                    <option value="West Bengal">West Bengal</option>
+                    <option value="Himachal Pradesh">Himachal Pradesh</option>
+                    <option value="Jammu & Kashmir">Jammu & Kashmir</option>
+                    <option value="Uttarakhand">Uttarakhand</option>
+                    <option value="Karnataka">Karnataka</option>
+                    <option value="Tamil Nadu">Tamil Nadu</option>
+                    <option value="Telangana">Telangana</option>
+                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                    <option value="Kerala">Kerala</option>
+                    <option value="Odisha">Odisha</option>
+                    <option value="Chhattisgarh">Chhattisgarh</option>
+                    <option value="Assam">Assam</option>
+                    <option value="Goa">Goa</option>
+                    <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                    <option value="Manipur">Manipur</option>
+                    <option value="Meghalaya">Meghalaya</option>
+                    <option value="Mizoram">Mizoram</option>
+                    <option value="Nagaland">Nagaland</option>
+                    <option value="Sikkim">Sikkim</option>
+                    <option value="Tripura">Tripura</option>
+                    <option value="Ladakh">Ladakh</option>
+                    <option value="Puducherry">Puducherry</option>
+                    <option value="Andaman & Nicobar">Andaman & Nicobar</option>
+                    <option value="Dadra & Nagar Haveli and Daman & Diu">Dadra & Nagar Haveli and Daman & Diu</option>
+                    <option value="Lakshadweep">Lakshadweep</option>
+                  </select>
                 </div>
               </div>
             </div>
@@ -357,7 +401,6 @@
           </button>
         </div>
 
-        <!-- Morphing Pill Spinner -->
         <div id="otpLoadingState" class="hidden flex-col items-center justify-center py-6">
           <div class="pill-spinner mb-6">
             <div class="pill" style="--rot: 0deg; animation-delay: -0.9s;"></div>
@@ -373,7 +416,6 @@
           <p class="text-xs text-slate-400 mt-1">Verifying securely with The Setting Club</p>
         </div>
 
-        <!-- Verified Badge Morph -->
         <div id="otpSuccessState" class="hidden flex-col items-center justify-center py-4 text-center">
           <div class="verified-badge mb-6">
             <i class="fa-solid fa-check text-white text-5xl"></i>
@@ -393,7 +435,10 @@
       <!-- Top App Bar -->
       <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-orange-100 px-4 py-2.5 flex items-center justify-between">
         <div class="flex items-center gap-2.5 cursor-pointer select-none" onclick="logoTap()">
-          <svg class="w-9 h-9 rounded-xl shadow-sm"><use href="#tsc-logo-svg"></use></svg>
+          <div class="w-9 h-9 rounded-xl shadow-sm overflow-hidden bg-[#ff5a00] flex items-center justify-center flex-shrink-0">
+            <svg id="topLogoSvg" class="w-full h-full"><use href="#tsc-logo-svg"></use></svg>
+            <img id="topLogoImg" src="" alt="The Setting Club" class="hidden w-full h-full object-cover" />
+          </div>
           <div>
             <span class="font-black text-slate-900 tracking-tight text-sm leading-none block">The Setting Club</span>
             <span class="text-[10px] font-bold text-orange-600">@THESINGLECLUB</span>
@@ -414,12 +459,10 @@
 
       <!-- TAB 1: SOCIAL FEED -->
       <main id="tabFeed" class="app-tab flex-1 flex flex-col">
-        <!-- 24-Hour Statuses Bar -->
         <div class="bg-white border-b border-orange-100/80 px-3 py-3">
           <div id="storiesBar" class="flex items-center gap-3 overflow-x-auto no-scrollbar"></div>
         </div>
 
-        <!-- Inline Quick Post Composer -->
         <div class="px-4 pt-3 pb-1">
           <div class="bg-white rounded-2xl p-3 border border-orange-100 shadow-sm flex items-center gap-2.5">
             <img id="quickComposerAvatar" src="https://placehold.co/80x80/ff5a00/ffffff?text=U" class="w-9 h-9 rounded-full object-cover flex-shrink-0 border border-orange-200" />
@@ -446,9 +489,8 @@
         <div id="statusGrid" class="grid grid-cols-2 gap-3"></div>
       </main>
 
-      <!-- TAB 3: MATCHES (DAILY OWNER CHALLENGE + REAL FILTER + REQUEST A CHAT) -->
+      <!-- TAB 3: MATCHES -->
       <main id="tabMatches" class="app-tab hidden flex-1 px-4 pt-4 pb-6 space-y-4">
-        <!-- Daily Owner Challenge Card -->
         <div id="challengeCard" class="rounded-3xl p-4 text-white shadow-lg relative overflow-hidden" style="background: linear-gradient(135deg, #ff5a00 0%, #ff2d55 100%);">
           <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-amber-300/25"></div>
           <div class="flex items-center justify-between mb-2 relative z-10">
@@ -468,7 +510,6 @@
           </form>
         </div>
 
-        <!-- Incoming Chat Requests Section -->
         <div id="incomingRequestsBox" class="hidden bg-white rounded-3xl p-4 border border-orange-100 shadow-sm">
           <div class="flex items-center justify-between mb-2.5">
             <h3 class="text-xs font-black text-slate-900 flex items-center gap-1.5">
@@ -479,7 +520,6 @@
           <div id="incomingRequestsList" class="space-y-2.5"></div>
         </div>
 
-        <!-- Filter Switcher: My Matches vs All Club Members -->
         <div>
           <div class="flex items-center justify-between mb-2.5">
             <h3 id="matchedHeading" class="text-sm font-black text-slate-900">Matched Members ✨</h3>
@@ -596,9 +636,48 @@
 
           <form onsubmit="saveProfile(event)" class="bg-white rounded-3xl p-5 shadow-sm border border-orange-100 space-y-3">
             <h3 class="text-sm font-black text-slate-800 mb-1">Edit Profile Details</h3>
+            <input id="editName" type="text" placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-orange-50/50 border border-orange-200 text-xs font-semibold outline-none focus:border-orange-500" />
             <div class="grid grid-cols-2 gap-2.5">
-              <input id="editName" type="text" placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-orange-50/50 border border-orange-200 text-xs font-semibold outline-none focus:border-orange-500" />
               <input id="editCity" type="text" placeholder="City" class="w-full px-3.5 py-2.5 rounded-xl bg-orange-50/50 border border-orange-200 text-xs font-semibold outline-none focus:border-orange-500" />
+              <select id="editState" class="w-full px-3 py-2.5 rounded-xl bg-orange-50/50 border border-orange-200 text-xs font-semibold outline-none focus:border-orange-500">
+                <option value="">Select State</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Haryana">Haryana</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Chandigarh">Chandigarh</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                <option value="Bihar">Bihar</option>
+                <option value="Jharkhand">Jharkhand</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                <option value="Jammu & Kashmir">Jammu & Kashmir</option>
+                <option value="Uttarakhand">Uttarakhand</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Odisha">Odisha</option>
+                <option value="Chhattisgarh">Chhattisgarh</option>
+                <option value="Assam">Assam</option>
+                <option value="Goa">Goa</option>
+                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                <option value="Manipur">Manipur</option>
+                <option value="Meghalaya">Meghalaya</option>
+                <option value="Mizoram">Mizoram</option>
+                <option value="Nagaland">Nagaland</option>
+                <option value="Sikkim">Sikkim</option>
+                <option value="Tripura">Tripura</option>
+                <option value="Ladakh">Ladakh</option>
+                <option value="Puducherry">Puducherry</option>
+                <option value="Andaman & Nicobar">Andaman & Nicobar</option>
+                <option value="Dadra & Nagar Haveli and Daman & Diu">Dadra & Nagar Haveli and Daman & Diu</option>
+                <option value="Lakshadweep">Lakshadweep</option>
+              </select>
             </div>
             <textarea id="editBio" rows="2" placeholder="Your vibe / bio..." class="w-full px-3.5 py-2.5 rounded-xl bg-orange-50/50 border border-orange-200 text-xs font-semibold outline-none focus:border-orange-500 resize-none"></textarea>
             <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-xs shadow-md active:scale-[0.98] transition">
@@ -700,13 +779,12 @@
   </div>
 
   <script>
-    // Your Real Google Apps Script Web App URL
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZ4A1VG0hVxe7uglAtc8li0RSAZ3UUpRRP1iJdoXj5ZA7BL2I2zHPdLuy_a2bLj9zw/exec';
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     let currentUser = JSON.parse(localStorage.getItem('tsc_real_user') || 'null');
     let pendingUser = null;
-    let db = { posts: [], statuses: [], messages: [], requests: [], users: [], activeChallenge: null };
+    let db = { logoUrl: '', posts: [], statuses: [], messages: [], requests: [], users: [], activeChallenge: null };
 
     let isSignupMode = false;
     let currentStatusBg = 'linear-gradient(135deg,#ff5a00,#ff2d55)';
@@ -717,7 +795,27 @@
     let matchViewMode = 'matched';
     let toastTimer = null;
 
-    // 5-tap logo → Admin Password Prompt → admin.html
+    function applyBrandLogo(logoUrl) {
+      const url = (logoUrl || '').trim();
+      const pairs = [
+        ['authLogoSvg', 'authLogoImg'],
+        ['topLogoSvg', 'topLogoImg']
+      ];
+      pairs.forEach(([svgId, imgId]) => {
+        const svg = document.getElementById(svgId);
+        const img = document.getElementById(imgId);
+        if (!svg || !img) return;
+        if (url) {
+          img.src = url;
+          img.classList.remove('hidden');
+          svg.classList.add('hidden');
+        } else {
+          img.classList.add('hidden');
+          svg.classList.remove('hidden');
+        }
+      });
+    }
+
     let logoClicks = 0;
     let logoTimer = null;
     function logoTap() {
@@ -755,7 +853,6 @@
       toastTimer = setTimeout(() => box.classList.remove('show'), 3200);
     }
 
-    // ==================== AUTH & OTP ====================
     function toggleAuthMode() {
       isSignupMode = !isSignupMode;
       document.getElementById('signupFields').classList.toggle('hidden', !isSignupMode);
@@ -777,20 +874,35 @@
     async function handleAuthSubmit(e) {
       e.preventDefault();
       const errEl = document.getElementById('authErrorMsg');
-      errEl.textContent = isSignupMode ? 'Creating account...' : 'Checking login...';
 
-      const payload = isSignupMode ? {
-        action: 'signup',
-        name: document.getElementById('authName').value.trim(),
-        username: document.getElementById('authUsername').value.trim(),
-        phone: document.getElementById('authPhone').value.trim(),
-        city: document.getElementById('authCity').value.trim(),
-        password: document.getElementById('authPassword').value
-      } : {
-        action: 'login',
-        username: document.getElementById('authUsername').value.trim(),
-        password: document.getElementById('authPassword').value
-      };
+      if (isSignupMode) {
+        const name = document.getElementById('authName').value.trim();
+        const phoneDigits = document.getElementById('authPhone').value.replace(/[^0-9]/g, '');
+        const city = document.getElementById('authCity').value.trim();
+        const stateVal = document.getElementById('authState').value;
+
+        if (!name) { errEl.textContent = 'Full Name daalo!'; return; }
+        if (phoneDigits.length !== 10) { errEl.textContent = 'Phone number sirf 10 digit ka hona chahiye!'; return; }
+        if (!stateVal) { errEl.textContent = 'Apna State select karo!'; return; }
+
+        errEl.textContent = 'Creating account...';
+        var payload = {
+          action: 'signup',
+          name,
+          username: document.getElementById('authUsername').value.trim(),
+          phone: '+91' + phoneDigits,
+          city,
+          state: stateVal,
+          password: document.getElementById('authPassword').value
+        };
+      } else {
+        errEl.textContent = 'Checking login...';
+        var payload = {
+          action: 'login',
+          username: document.getElementById('authUsername').value.trim(),
+          password: document.getElementById('authPassword').value
+        };
+      }
 
       try {
         const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
@@ -902,7 +1014,6 @@
       location.reload();
     }
 
-    // ==================== NAVIGATION ====================
     function switchAppTab(tabName) {
       document.querySelectorAll('.app-tab').forEach(t => t.classList.add('hidden'));
       document.getElementById('tab' + tabName).classList.remove('hidden');
@@ -916,25 +1027,26 @@
       });
     }
 
-    // ==================== SYNC REAL DATA ====================
     async function syncAllData() {
       try {
         const res = await fetch(SCRIPT_URL + '?action=getAll');
         const data = await res.json();
         if (data.status === 'ok') {
           db = data;
-          renderStatuses();
-          renderFeed();
-          renderMatches();
-          renderChat();
-          renderProfile();
+          applyBrandLogo(data.logoUrl || '');
+          if (currentUser) {
+            renderStatuses();
+            renderFeed();
+            renderMatches();
+            renderChat();
+            renderProfile();
+          }
         }
       } catch (e) {
-        showToast('Could not refresh data', 'fa-triangle-exclamation');
+        if (currentUser) showToast('Could not refresh data', 'fa-triangle-exclamation');
       }
     }
 
-    // ==================== 24-HOUR STATUSES ====================
     function formatTimeLeft(createdAt) {
       const rem = Math.max(0, DAY_MS - (Date.now() - Number(createdAt)));
       const hrs = Math.floor(rem / 3600000);
@@ -1019,7 +1131,6 @@
       document.getElementById('statusViewerModal').classList.add('hidden');
     }
 
-    // ==================== SOCIAL FEED ====================
     function renderFeed() {
       document.getElementById('quickComposerAvatar').src = avatarUrl(currentUser.username);
       const list = document.getElementById('feedList');
@@ -1070,7 +1181,6 @@
       syncAllData();
     }
 
-    // ==================== MATCHES & DAILY OWNER CHALLENGE ====================
     function renderMatches() {
       const ch = db.activeChallenge;
       if (!ch) {
@@ -1085,7 +1195,6 @@
       }
       document.getElementById('challengeAnswerInput').value = currentUser.matchValue || '';
 
-      // Incoming Requests
       const reqs = db.requests.filter(r => r.toUser === currentUser.username && r.status === 'pending');
       document.getElementById('reqCountBadge').textContent = reqs.length + ' New';
       document.getElementById('navReqDot').classList.toggle('hidden', reqs.length === 0);
@@ -1105,7 +1214,6 @@
         '</div>'
       ).join('');
 
-      // Matched Users
       const myAns = (currentUser.matchValue || '').trim().toLowerCase();
       const users = db.users.filter(u => {
         if (u.username === currentUser.username) return false;
@@ -1126,17 +1234,20 @@
         return;
       }
 
-      listEl.innerHTML = users.map(u =>
-        '<div class="bg-white rounded-2xl p-3.5 border border-orange-100 shadow-sm flex items-center gap-3">' +
-          '<img src="' + avatarUrl(u.username) + '" class="w-12 h-12 rounded-full object-cover border-2 border-orange-200 flex-shrink-0" />' +
-          '<div class="flex-1 min-w-0">' +
-            '<h4 class="text-sm font-black text-slate-900 truncate">@' + escapeHtml(u.username) + '</h4>' +
-            '<p class="text-[10px] font-bold text-slate-400 truncate"><i class="fa-solid fa-location-dot text-orange-400 mr-1"></i>' + escapeHtml(u.city || 'India') + '</p>' +
-            (u.matchValue ? '<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-100 text-orange-800 text-[10px] font-extrabold">' + escapeHtml(u.matchValue) + '</span>' : '') +
-          '</div>' +
-          '<button type="button" onclick="sendChatRequest(\'' + u.username + '\')" class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white text-[11px] font-extrabold shadow-sm active:scale-95 transition">Request Chat</button>' +
-        '</div>'
-      ).join('');
+      listEl.innerHTML = users.map(u => {
+        const loc = [u.city, u.state].filter(Boolean).join(', ') || 'India';
+        return (
+          '<div class="bg-white rounded-2xl p-3.5 border border-orange-100 shadow-sm flex items-center gap-3">' +
+            '<img src="' + avatarUrl(u.username) + '" class="w-12 h-12 rounded-full object-cover border-2 border-orange-200 flex-shrink-0" />' +
+            '<div class="flex-1 min-w-0">' +
+              '<h4 class="text-sm font-black text-slate-900 truncate">@' + escapeHtml(u.username) + '</h4>' +
+              '<p class="text-[10px] font-bold text-slate-400 truncate"><i class="fa-solid fa-location-dot text-orange-400 mr-1"></i>' + escapeHtml(loc) + '</p>' +
+              (u.matchValue ? '<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-100 text-orange-800 text-[10px] font-extrabold">' + escapeHtml(u.matchValue) + '</span>' : '') +
+            '</div>' +
+            '<button type="button" onclick="sendChatRequest(\'' + u.username + '\')" class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white text-[11px] font-extrabold shadow-sm active:scale-95 transition">Request Chat</button>' +
+          '</div>'
+        );
+      }).join('');
     }
 
     async function submitChallengeAnswer(e) {
@@ -1182,7 +1293,6 @@
       syncAllData();
     }
 
-    // ==================== CLUB CHAT ====================
     function setChatFilter(filter) {
       chatFilter = filter;
       document.querySelectorAll('.chat-filter-btn').forEach(btn => {
@@ -1285,14 +1395,15 @@
       syncAllData();
     }
 
-    // ==================== PROFILE ====================
     function renderProfile() {
+      const loc = [currentUser.city, currentUser.state].filter(Boolean).join(', ');
       document.getElementById('profileAvatarImg').src = avatarUrl(currentUser.username);
       document.getElementById('profileNameLabel').textContent = currentUser.name || currentUser.username;
-      document.getElementById('profileUsernameLabel').textContent = '@' + currentUser.username + (currentUser.city ? ' • ' + currentUser.city : '');
+      document.getElementById('profileUsernameLabel').textContent = '@' + currentUser.username + (loc ? ' • ' + loc : '');
       document.getElementById('profileBioLabel').textContent = currentUser.bio || 'Single & Ready for 2027';
       document.getElementById('editName').value = currentUser.name || '';
       document.getElementById('editCity').value = currentUser.city || '';
+      document.getElementById('editState').value = currentUser.state || '';
       document.getElementById('editBio').value = currentUser.bio || '';
       document.getElementById('statPosts').textContent = db.posts.filter(p => p.username === currentUser.username).length;
       const myAns = (currentUser.matchValue || '').trim().toLowerCase();
@@ -1304,12 +1415,20 @@
       e.preventDefault();
       currentUser.name = document.getElementById('editName').value.trim();
       currentUser.city = document.getElementById('editCity').value.trim();
+      currentUser.state = document.getElementById('editState').value;
       currentUser.bio = document.getElementById('editBio').value.trim();
       localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
       renderProfile();
       await fetch(SCRIPT_URL, {
         method: 'POST',
-        body: JSON.stringify({ action: 'updateUser', username: currentUser.username, name: currentUser.name, city: currentUser.city, bio: currentUser.bio })
+        body: JSON.stringify({
+          action: 'updateUser',
+          username: currentUser.username,
+          name: currentUser.name,
+          city: currentUser.city,
+          state: currentUser.state,
+          bio: currentUser.bio
+        })
       });
       showToast('Profile saved successfully! ✅');
     }
@@ -1318,6 +1437,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       initOtpInputs();
+      syncAllData(); // Load custom logo even on login screen
       if (currentUser) enterMainApp();
     });
   </script>
