@@ -3,771 +3,1323 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>The Setting Club</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>The Setting Club 👑 | Connect, Match & Chat</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              orange: '#ff5a00',
+              red: '#ff2d55',
+              gold: '#fbbf24',
+              tint: '#fff7ed'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    :root {
-      --orange: #ff5500;
-      --red: #e11d48;
-      --gold: #f59e0b;
-      --grad: linear-gradient(135deg, #ff5500 0%, #e11d48 100%);
-      --bg: #fff7ed;
-      --card: #ffffff;
-      --text: #1c1917;
-      --muted: #78716c;
-      --border: #fed7aa;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #1c1917; color: var(--text); min-height: 100vh; display: flex; justify-content: center; }
-
-    .phone-shell {
-      width: 100%; max-width: 440px; min-height: 100vh;
-      background: #ffffff; position: relative; overflow-x: hidden;
-      display: flex; flex-direction: column;
-      box-shadow: 0 0 50px rgba(0,0,0,0.45);
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #1c100a;
+      color: #1e293b;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
     }
 
-    /* === Auth & Wave Header === */
+    /* Mobile-first App Frame */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: #fffaf5;
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Layered Animated Orange/Red Wave Header */
     .wave-header {
-      background: var(--grad); color: #fff; padding: 38px 24px 48px;
-      text-align: center; position: relative;
-      border-bottom-left-radius: 36px; border-bottom-right-radius: 36px;
+      position: relative;
+      background: linear-gradient(135deg, #c22e00 0%, #ff5a00 50%, #ff2d55 100%);
+      overflow: hidden;
+      color: #fff;
     }
-    .logo-wrap {
-      width: 78px; height: 78px; margin: 0 auto 12px;
-      background: #ff5500; border-radius: 22px; padding: 8px;
-      box-shadow: 0 12px 26px rgba(0,0,0,0.22);
-      cursor: pointer; user-select: none;
-      display: flex; align-items: center; justify-content: center;
+    .wave-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: 0.55;
+      animation: drift 10s ease-in-out infinite alternate;
     }
-    .wave-header h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.4px; }
-    .wave-header p { font-size: 13px; opacity: 0.92; margin-top: 2px; }
-
-    .auth-body { padding: 24px 20px; flex: 1; }
-    .tabs { display: flex; background: #f5f5f4; border-radius: 12px; padding: 4px; margin-bottom: 18px; }
-    .tab-btn {
-      flex: 1; border: none; background: transparent; padding: 10px;
-      border-radius: 9px; font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer;
+    .wave-blob-1 {
+      width: 240px; height: 240px;
+      background: radial-gradient(circle, #fbbf24 0%, #ff5a00 70%);
+      top: -90px; right: -60px;
     }
-    .tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-
-    input, textarea, select {
-      width: 100%; padding: 12px 14px; border: 1.5px solid #e7e5e4;
-      border-radius: 13px; font-size: 14px; outline: none; margin-bottom: 12px;
-      background: #fafaf9;
+    .wave-blob-2 {
+      width: 190px; height: 190px;
+      background: radial-gradient(circle, #ff2d55 0%, #be123c 70%);
+      bottom: -80px; left: -45px;
+      animation-delay: -4s;
     }
-    input:focus, textarea:focus { border-color: var(--orange); background: #fff; }
-
-    .btn-primary {
-      width: 100%; padding: 13px; border: none; border-radius: 14px;
-      background: var(--grad); color: #fff; font-weight: 700; font-size: 15px;
-      cursor: pointer; box-shadow: 0 8px 20px rgba(225,29,72,0.28);
-      transition: transform 0.12s;
-    }
-    .btn-primary:active { transform: scale(0.97); }
-    .msg { font-size: 13px; text-align: center; margin-top: 10px; color: var(--red); font-weight: 500; min-height: 18px; }
-
-    /* === OTP Animation Screen === */
-    .otp-boxes { display: flex; justify-content: center; gap: 8px; margin: 22px 0; }
-    .otp-box {
-      width: 46px; height: 54px; text-align: center; font-size: 22px; font-weight: 700;
-      border: 2px solid #e7e5e4; border-radius: 14px; margin: 0; background: #fff;
-      transition: all 0.2s;
-    }
-    .otp-box:focus { border-color: var(--orange); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(255,85,0,0.18); }
-    .shake { animation: shake 0.4s ease; }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-8px); }
-      50% { transform: translateX(8px); }
-      75% { transform: translateX(-5px); }
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(16px, -12px) scale(1.08); }
     }
 
-    /* === Main App === */
-    .app-topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
-      border-bottom: 1px solid #f5f5f4; padding: 11px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .top-brand { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-    .top-brand .mini-logo {
-      width: 34px; height: 34px; border-radius: 10px; background: var(--orange);
-      display: flex; align-items: center; justify-content: center; padding: 4px;
-    }
-    .top-brand span { font-size: 17px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .refresh-btn { background: #fff7ed; border: 1px solid var(--border); color: var(--orange); padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-
-    .screen { display: none; flex: 1; padding: 14px 16px 90px; overflow-y: auto; }
-    .screen.active { display: block; }
-
-    /* Cards & Feed */
-    .card {
-      background: #fff; border: 1px solid #f3f4f6; border-radius: 18px;
-      padding: 14px; margin-bottom: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.03);
-    }
-    .post-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .user-row { display: flex; align-items: center; gap: 10px; }
-    .avatar {
-      width: 40px; height: 40px; border-radius: 50%; background: var(--grad);
-      color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .post-body { background: #fff7ed; border: 1px solid var(--border); padding: 12px; border-radius: 14px; font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
-    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 12px; }
-
-    /* Status Grid */
-    .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
-    .status-card {
-      height: 150px; border-radius: 18px; padding: 14px; color: #fff;
-      display: flex; flex-direction: column; justify-content: space-between;
-      cursor: pointer; font-size: 13px; font-weight: 600;
+    /* Screen Transitions */
+    .screen { display: none; animation: screenIn 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+    .screen.active { display: flex; flex-direction: column; }
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Matches Tab */
-    .challenge-banner {
-      background: var(--grad); color: #fff; border-radius: 20px; padding: 18px;
-      margin-bottom: 14px; box-shadow: 0 10px 24px rgba(225,29,72,0.22);
+    /* OTP Box Physics */
+    .otp-input {
+      width: 46px;
+      height: 58px;
+      border-radius: 16px;
+      border: 2px solid #fed7aa;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #7c2d12;
+      background: #fff;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      outline: none;
+      box-shadow: 0 4px 10px rgba(255, 90, 0, 0.08);
     }
-    .challenge-banner .pill {
-      display: inline-block; background: rgba(255,255,255,0.22); padding: 3px 10px;
-      border-radius: 99px; font-size: 11px; font-weight: 700; margin-bottom: 8px;
+    .otp-input:focus {
+      border-color: #ff5a00;
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 8px 20px rgba(255, 90, 0, 0.25);
     }
-    .match-card {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 8px; background: #fff;
-    }
-    .btn-sm {
-      background: var(--grad); color: #fff; border: none; padding: 7px 12px;
-      border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .btn-outline {
-      background: #fff; color: var(--red); border: 1px solid #fecdd3;
-      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-
-    /* Chat */
-    .chat-list-item {
-      display: flex; align-items: center; gap: 12px; padding: 12px;
-      border-bottom: 1px solid #f5f5f4; cursor: pointer;
-    }
-    .chat-box { display: flex; flex-direction: column; height: calc(100vh - 200px); }
-    .chat-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
-    .bubble { max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 13px; line-height: 1.4; }
-    .bubble.me { align-self: flex-end; background: var(--grad); color: #fff; border-bottom-right-radius: 4px; }
-    .bubble.them { align-self: flex-start; background: #f5f5f4; color: var(--text); border-bottom-left-radius: 4px; }
-    .chat-input-row { display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid #f5f5f4; }
-    .chat-input-row input { margin: 0; }
-
-    /* Profile */
-    .profile-hero {
-      background: var(--grad); color: #fff; border-radius: 22px; padding: 22px 16px;
-      text-align: center; margin-bottom: 14px;
-    }
-    .profile-avatar-lg {
-      width: 78px; height: 78px; border-radius: 50%; background: #fff; color: var(--orange);
-      font-size: 32px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 10px; border: 4px solid rgba(255,255,255,0.4);
+    .otp-input.error {
+      border-color: #ef4444;
+      color: #dc2626;
+      background: #fef2f2;
     }
 
-    /* Bottom 5-Tab Nav */
-    .bottom-nav {
-      position: fixed; bottom: 0; width: 100%; max-width: 440px;
-      background: #fff; border-top: 1px solid #f3f4f6;
-      display: flex; justify-content: space-around; align-items: center;
-      padding: 8px 4px 10px; z-index: 30;
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; flex: 1;
-    }
-    .nav-btn .ico { font-size: 20px; }
-    .nav-btn.active { color: var(--orange); }
-    .nav-btn.center-match .ico {
-      width: 42px; height: 42px; border-radius: 50%; background: var(--grad); color: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 20px;
-      margin-top: -18px; box-shadow: 0 6px 16px rgba(225,29,72,0.35);
+    /* Shake Animation on Wrong OTP */
+    .shake { animation: shakeX 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes shakeX {
+      10%, 90% { transform: translate3d(-3px, 0, 0); }
+      20%, 80% { transform: translate3d(5px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+      40%, 60% { transform: translate3d(7px, 0, 0); }
     }
 
-    /* Modal */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+    /* Morphing Pill Spinner */
+    .pill-spinner {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .modal-card { background: #fff; border-radius: 22px; padding: 22px; width: 100%; max-width: 360px; }
-    .hidden { display: none !important; }
+    .pill-spinner .pill {
+      position: absolute;
+      width: 13px;
+      height: 30px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fbbf24 0%, #ff5a00 60%, #ff2d55 100%);
+      transform-origin: center 50px;
+      top: 6px;
+      animation: pillPulse 1.05s linear infinite;
+    }
+    @keyframes pillPulse {
+      0%, 100% { opacity: 1; transform: rotate(var(--rot)) scale(1.05); }
+      50% { opacity: 0.25; transform: rotate(var(--rot)) scale(0.72); }
+    }
+
+    /* Verified Badge Morph */
+    .verified-badge {
+      width: 112px;
+      height: 112px;
+      border-radius: 34% 66% 58% 42% / 44% 38% 62% 56%;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 36px rgba(16, 185, 129, 0.4);
+      animation: badgePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes badgePop {
+      0% { transform: scale(0.35) rotate(-35deg); opacity: 0; }
+      70% { transform: scale(1.08) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .envelope-float { animation: floatBob 2.6s ease-in-out infinite; }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .story-ring {
+      background: linear-gradient(135deg, #fbbf24, #ff5a00, #ff2d55);
+      padding: 2.5px;
+      border-radius: 999px;
+    }
+    .story-progress { animation: fillProgress 5s linear forwards; }
+    @keyframes fillProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    /* Toast */
+    #toastBox {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-90px);
+      z-index: 9999;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: 92vw;
+    }
+    #toastBox.show { transform: translateX(-50%) translateY(0); }
+
+    /* Center Floating Match Tab Pulse */
+    .match-fab {
+      box-shadow: 0 8px 22px rgba(255, 90, 0, 0.45);
+    }
   </style>
 </head>
 <body>
 
-<div class="phone-shell">
-
-  <!-- ============ AUTH VIEW ============ -->
-  <div id="authView">
-    <div class="wave-header">
-      <div class="logo-wrap" onclick="logoTap()" title="The Setting Club">
-        <svg viewBox="0 0 100 100" width="60" height="60" xmlns="http://www.w3.org/2000/svg">
-          <path d="M50 10 L58 24 L74 16 L68 32 L32 32 L26 16 L42 24 Z" fill="#facc15"/>
-          <path d="M50 86 C20 66 10 48 16 34 C22 22 40 24 50 38 C60 24 78 22 84 34 C90 48 80 66 50 86 Z" fill="#ffffff" stroke="#e11d48" stroke-width="3"/>
-          <path d="M36 52 Q50 40 64 52" fill="none" stroke="#ff5500" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="50" cy="54" r="5" fill="#e11d48"/>
-        </svg>
-      </div>
-      <h1>The Setting Club</h1>
-      <p>2027 mein single mat rehna!</p>
-    </div>
-
-    <div class="auth-body">
-      <div class="tabs">
-        <button class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
-        <button class="tab-btn" id="tabSignBtn" onclick="switchAuthTab('signup')">Sign Up</button>
-      </div>
-
-      <form id="loginForm" onsubmit="doLogin(event)">
-        <input type="text" id="loginUser" placeholder="Username" required />
-        <input type="password" id="loginPass" placeholder="Password" required />
-        <button type="submit" class="btn-primary">Continue</button>
-      </form>
-
-      <form id="signupForm" class="hidden" onsubmit="doSignup(event)">
-        <input type="text" id="signName" placeholder="Full Name" required />
-        <input type="text" id="signUser" placeholder="Username (unique)" required />
-        <input type="tel" id="signPhone" placeholder="Phone Number" required />
-        <input type="text" id="signCity" placeholder="Your City" required />
-        <input type="password" id="signPass" placeholder="Create Password" required />
-        <button type="submit" class="btn-primary">Create Account</button>
-      </form>
-
-      <div class="msg" id="authMsg"></div>
-    </div>
+  <!-- Toast Notification Box -->
+  <div id="toastBox" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2.5">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-amber-400"></i>
+    <span id="toastText">Notification</span>
+    <button id="toastActionBtn" type="button" class="hidden text-amber-300 underline font-bold ml-1">Open</button>
   </div>
 
-  <!-- ============ OTP VIEW ============ -->
-  <div id="otpView" class="hidden">
-    <div class="wave-header">
-      <h1>Verify OTP</h1>
-      <p>6-digit verification code daalo</p>
-    </div>
-    <div class="auth-body" style="text-align:center;">
-      <div class="otp-boxes" id="otpBoxesWrap">
-        <input class="otp-box" maxlength="1" inputmode="numeric" />
-        <input class="otp-box" maxlength="1" inputmode="numeric" />
-        <input class="otp-box" maxlength="1" inputmode="numeric" />
-        <input class="otp-box" maxlength="1" inputmode="numeric" />
-        <input class="otp-box" maxlength="1" inputmode="numeric" />
-        <input class="otp-box" maxlength="1" inputmode="numeric" />
-      </div>
-      <button class="btn-primary" onclick="verifyOtp()">Verify & Enter Club</button>
-      <div class="msg" id="otpMsg"></div>
-    </div>
-  </div>
+  <!-- Hidden Inline SVG Sprite: Official Setting Club Logo -->
+  <svg class="hidden" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="tsc-logo-svg" viewBox="0 0 120 120">
+      <rect width="120" height="120" rx="28" fill="#ff5a00"/>
+      <path d="M41 34 L46 20 L54 27 L60 15 L66 27 L74 20 L79 34 Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="36.5" rx="18" ry="3.2" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.2"/>
+      <circle cx="46" cy="19" r="2.2" fill="#fde047"/>
+      <circle cx="60" cy="14" r="2.5" fill="#fde047"/>
+      <circle cx="74" cy="19" r="2.2" fill="#fde047"/>
+      <path d="M60 98 C35 80 22 65 22 49 C22 39 30 33 40 33 C48 33 55 37 60 44 C65 37 72 33 80 33 C90 33 98 39 98 49 C98 65 85 80 60 98 Z" fill="#ffffff"/>
+      <path d="M60 44 C65 37 72 33 80 33 C90 33 98 39 98 49 C98 65 85 80 60 98" fill="none" stroke="#ff2d55" stroke-width="4" stroke-linecap="round"/>
+      <path d="M60 49 L61.5 53 L65.5 54.5 L61.5 56 L60 60 L58.5 56 L54.5 54.5 L58.5 53 Z" fill="#fbbf24"/>
+      <circle cx="46" cy="52" r="2" fill="#fbbf24"/>
+      <circle cx="74" cy="52" r="2" fill="#fbbf24"/>
+      <circle cx="60" cy="80" r="1.8" fill="#fbbf24"/>
+      <path d="M27 76 L41 61 C44 58 49 60 51 63 L59 60 C61 60 62 63 59 65 L52 69 C51 74 47 78 42 81 L36 86 Z" fill="#ffffff" stroke="#ff5a00" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M93 76 L79 61 C76 58 71 60 69 63 L61 60 C59 60 58 63 61 65 L68 69 C69 74 73 78 78 81 L84 86 Z" fill="#ff2d55" stroke="#c81e3f" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M56 62 Q60 59 64 62" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+  </svg>
 
-  <!-- ============ MAIN APP ============ -->
-  <div id="mainApp" class="hidden" style="display:flex; flex-direction:column; min-height:100vh;">
-    <div class="app-topbar">
-      <div class="top-brand" onclick="logoTap()">
-        <div class="mini-logo">
-          <svg viewBox="0 0 100 100" width="24" height="24"><path d="M50 10 L58 24 L74 16 L68 32 L32 32 L26 16 L42 24 Z" fill="#facc15"/><path d="M50 86 C20 66 10 48 16 34 C22 22 40 24 50 38 C60 24 78 22 84 34 C90 48 80 66 50 86 Z" fill="#fff"/></svg>
+  <div class="app-shell">
+
+    <!-- ==================== AUTH FLOW ==================== -->
+    <div id="authContainer" class="flex-1 flex flex-col bg-white">
+
+      <!-- 1. LOGIN / SIGNUP SCREEN -->
+      <section id="loginScreen" class="screen active flex-1">
+        <div class="wave-header pt-10 pb-14 px-6">
+          <div class="wave-blob wave-blob-1"></div>
+          <div class="wave-blob wave-blob-2"></div>
+
+          <div class="relative z-10 flex items-center gap-3 mb-7 cursor-pointer select-none" onclick="logoTap()">
+            <svg class="w-12 h-12 rounded-2xl shadow-xl border-2 border-white/40"><use href="#tsc-logo-svg"></use></svg>
+            <div>
+              <span class="font-black tracking-tight text-xl leading-none block">The Setting Club</span>
+              <span class="text-[11px] text-amber-200 font-semibold">2027 Mein Single Mat Rehna! 👑</span>
+            </div>
+          </div>
+
+          <div class="relative z-10">
+            <h1 id="authTitle" class="text-3xl font-black tracking-tight mb-1">Welcome Back</h1>
+            <p id="authSubtitle" class="text-orange-100 text-sm">Pick up right where you left off.</p>
+          </div>
+
+          <svg class="absolute bottom-0 left-0 w-full h-10" viewBox="0 0 1440 120" preserveAspectRatio="none">
+            <path fill="rgba(255,255,255,0.22)" d="M0,45 C320,120 520,0 840,60 C1120,115 1300,25 1440,55 L1440,120 L0,120 Z"></path>
+            <path fill="#ffffff" d="M0,78 C360,15 720,125 1080,55 C1260,22 1360,40 1440,65 L1440,120 L0,120 Z"></path>
+          </svg>
         </div>
-        <span>The Setting Club</span>
-      </div>
-      <button class="refresh-btn" onclick="syncData()">↻ Refresh</button>
-    </div>
 
-    <!-- 1. FEED SCREEN -->
-    <div class="screen active" id="screen-feed">
-      <div class="card">
-        <textarea id="newPostInput" rows="2" placeholder="Kuch share karo..."></textarea>
-        <button class="btn-primary" style="padding:9px; font-size:13px;" onclick="publishPost()">Post</button>
-      </div>
-      <div id="feedList"><div class="empty">Loading posts...</div></div>
-    </div>
+        <div class="px-6 pt-4 pb-8 flex-1 flex flex-col justify-between bg-white">
+          <form id="authForm" class="space-y-3.5" onsubmit="handleAuthSubmit(event)">
+            <div id="signupFields" class="hidden space-y-3.5">
+              <div>
+                <label class="text-xs font-bold text-slate-600 ml-1 block mb-1">Full Name</label>
+                <div class="relative">
+                  <i class="fa-regular fa-user absolute left-4 top-1/2 -translate-y-1/2 text-orange-400"></i>
+                  <input id="authName" type="text" placeholder="e.g. Aarav Verma" class="w-full pl-11 pr-4 py-3 rounded-2xl border border-orange-200 bg-orange-50/40 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm font-medium transition" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="text-xs font-bold text-slate-600 ml-1 block mb-1">Phone</label>
+                  <input id="authPhone" type="tel" placeholder="9876543210" class="w-full px-3.5 py-3 rounded-2xl border border-orange-200 bg-orange-50/40 focus:bg-white focus:border-orange-500 outline-none text-sm font-medium transition" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600 ml-1 block mb-1">City</label>
+                  <input id="authCity" type="text" placeholder="Ludhiana" class="w-full px-3.5 py-3 rounded-2xl border border-orange-200 bg-orange-50/40 focus:bg-white focus:border-orange-500 outline-none text-sm font-medium transition" />
+                </div>
+              </div>
+            </div>
 
-    <!-- 2. STATUS SCREEN (24h) -->
-    <div class="screen" id="screen-status">
-      <div class="card">
-        <input type="text" id="newStatusInput" placeholder="24-hour status likho..." />
-        <button class="btn-primary" style="padding:9px; font-size:13px;" onclick="publishStatus()">Add Status</button>
-      </div>
-      <div class="status-grid" id="statusList"></div>
-    </div>
+            <div>
+              <label class="text-xs font-bold text-slate-600 ml-1 block mb-1">Username</label>
+              <div class="relative">
+                <i class="fa-solid fa-at absolute left-4 top-1/2 -translate-y-1/2 text-orange-400"></i>
+                <input id="authUsername" type="text" required placeholder="e.g. aarav_27" class="w-full pl-11 pr-4 py-3 rounded-2xl border border-orange-200 bg-orange-50/40 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm font-medium transition" />
+              </div>
+            </div>
 
-    <!-- 3. MATCHES SCREEN (CENTER TAB) -->
-    <div class="screen" id="screen-matches">
-      <div id="activeChallengeBox"></div>
-      <h4 style="font-size:14px; margin:12px 0 8px;">Matched Users</h4>
-      <div id="matchedUsersList"></div>
+            <div>
+              <label class="text-xs font-bold text-slate-600 ml-1 block mb-1">Password</label>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-orange-400"></i>
+                <input id="authPassword" type="password" required placeholder="Enter password" class="w-full pl-11 pr-11 py-3 rounded-2xl border border-orange-200 bg-orange-50/40 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-100 outline-none text-sm font-medium transition" />
+                <button type="button" onclick="togglePasswordVisibility()" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-orange-600">
+                  <i id="eyeIcon" class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
 
-      <h4 style="font-size:14px; margin:16px 0 8px;">Incoming Chat Requests</h4>
-      <div id="incomingRequestsList"></div>
-    </div>
+            <p id="authErrorMsg" class="text-xs font-bold text-red-500 text-center min-h-[16px]"></p>
 
-    <!-- 4. CLUB CHAT SCREEN -->
-    <div class="screen" id="screen-chat">
-      <div id="chatInboxView">
-        <div class="tabs">
-          <button class="tab-btn active" onclick="setChatFilter('all', this)">All</button>
-          <button class="tab-btn" onclick="setChatFilter('group', this)">Groups</button>
-          <button class="tab-btn" onclick="setChatFilter('dm', this)">Single DM</button>
+            <button type="submit" id="authSubmitBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-sm shadow-lg shadow-orange-500/35 hover:shadow-orange-500/50 active:scale-[0.98] transition">
+              Log in 🔥
+            </button>
+          </form>
+
+          <p class="text-center text-xs text-slate-500 mt-6">
+            <span id="toggleAuthPrompt">New here?</span>
+            <button type="button" onclick="toggleAuthMode()" id="toggleAuthBtn" class="font-extrabold text-orange-600 hover:underline ml-1">Sign up</button>
+          </p>
         </div>
-        <div id="chatRoomsList"></div>
-      </div>
+      </section>
 
-      <div id="chatRoomView" class="hidden">
-        <div style="display:flex; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid #f5f5f4;">
-          <button class="refresh-btn" onclick="closeChatRoom()">← Back</button>
-          <strong id="chatRoomTitle" style="font-size:15px;"></strong>
+      <!-- 2. OTP VERIFICATION SCREEN -->
+      <section id="otpScreen" class="screen flex-1 bg-white px-6 pt-8 pb-8">
+        <div class="flex items-center justify-between mb-6">
+          <button type="button" onclick="backToLogin()" class="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center text-orange-700 active:scale-95 transition">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <span class="text-xs font-bold text-orange-600 bg-orange-50 px-3 py-1 rounded-full border border-orange-200">Secure Verification</span>
         </div>
-        <div class="chat-box">
-          <div class="chat-msgs" id="chatMsgsList"></div>
-          <div class="chat-input-row">
-            <input type="text" id="chatMsgInput" placeholder="Message likho..." />
-            <button class="btn-sm" onclick="sendChatMsg()">Send</button>
+
+        <div id="otpHeaderVisual" class="flex flex-col items-center text-center mt-4 mb-8">
+          <div class="w-24 h-20 rounded-2xl bg-gradient-to-br from-[#ff5a00] to-[#ff2d55] shadow-xl shadow-orange-500/30 flex items-center justify-center envelope-float mb-6 relative">
+            <i class="fa-solid fa-envelope-open-text text-white text-4xl"></i>
+            <span class="w-4 h-4 rounded-full bg-amber-300 border-2 border-white absolute -top-1 -right-1"></span>
+          </div>
+          <h2 id="otpHeading" class="text-2xl font-black text-slate-900 mb-1">Enter Club OTP</h2>
+          <p id="otpSubtext" class="text-xs text-slate-500">Enter the 6-digit verification code for <br><span id="otpUserLabel" class="font-bold text-slate-700">@user</span></p>
+        </div>
+
+        <div id="otpInputState" class="flex flex-col items-center">
+          <div id="otpBoxes" class="flex gap-2.5 justify-center mb-5">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-input" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-input" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-input" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-input" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-input" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-input" />
+          </div>
+
+          <p id="otpErrorText" class="text-xs font-bold text-red-500 h-4 mb-4"></p>
+
+          <button type="button" onclick="verifyOtp()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-sm shadow-lg shadow-orange-500/30 active:scale-[0.98] transition mb-3">
+            Verify Code
+          </button>
+        </div>
+
+        <!-- Morphing Pill Spinner -->
+        <div id="otpLoadingState" class="hidden flex-col items-center justify-center py-6">
+          <div class="pill-spinner mb-6">
+            <div class="pill" style="--rot: 0deg; animation-delay: -0.9s;"></div>
+            <div class="pill" style="--rot: 45deg; animation-delay: -0.78s;"></div>
+            <div class="pill" style="--rot: 90deg; animation-delay: -0.66s;"></div>
+            <div class="pill" style="--rot: 135deg; animation-delay: -0.54s;"></div>
+            <div class="pill" style="--rot: 180deg; animation-delay: -0.42s;"></div>
+            <div class="pill" style="--rot: 225deg; animation-delay: -0.3s;"></div>
+            <div class="pill" style="--rot: 270deg; animation-delay: -0.18s;"></div>
+            <div class="pill" style="--rot: 315deg; animation-delay: -0.06s;"></div>
+          </div>
+          <p class="text-sm font-extrabold text-orange-950">Checking your code...</p>
+          <p class="text-xs text-slate-400 mt-1">Verifying securely with The Setting Club</p>
+        </div>
+
+        <!-- Verified Badge Morph -->
+        <div id="otpSuccessState" class="hidden flex-col items-center justify-center py-4 text-center">
+          <div class="verified-badge mb-6">
+            <i class="fa-solid fa-check text-white text-5xl"></i>
+          </div>
+          <h3 class="text-2xl font-black text-slate-900 mb-1">You're verified!</h3>
+          <p class="text-xs text-slate-500 mb-8">Welcome to The Setting Club. Ready to match?</p>
+          <button type="button" onclick="enterMainApp()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-sm shadow-lg shadow-orange-500/30 active:scale-[0.98] transition">
+            Enter The Club 👑
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== MAIN APP CONTAINER ==================== -->
+    <div id="mainApp" class="hidden flex-1 flex flex-col bg-[#fffaf5] pb-20">
+
+      <!-- Top App Bar -->
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-orange-100 px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 cursor-pointer select-none" onclick="logoTap()">
+          <svg class="w-9 h-9 rounded-xl shadow-sm"><use href="#tsc-logo-svg"></use></svg>
+          <div>
+            <span class="font-black text-slate-900 tracking-tight text-sm leading-none block">The Setting Club</span>
+            <span class="text-[10px] font-bold text-orange-600">@THESINGLECLUB</span>
           </div>
         </div>
-      </div>
-    </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="syncAllData()" class="w-8 h-8 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center hover:bg-orange-100 transition" title="Refresh">
+            <i class="fa-solid fa-rotate text-xs"></i>
+          </button>
+          <button type="button" onclick="openNewPostModal()" class="w-8 h-8 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center hover:bg-orange-100 transition" title="New Post">
+            <i class="fa-solid fa-plus text-sm"></i>
+          </button>
+          <a href="https://t.me/+JCys2tqqJ2ZiYTFl" target="_blank" class="px-2.5 py-1.5 rounded-full bg-sky-50 text-sky-600 text-[10px] font-extrabold flex items-center gap-1 hover:bg-sky-100 transition">
+            <i class="fa-brands fa-telegram text-xs"></i> Telegram
+          </a>
+        </div>
+      </header>
 
-    <!-- 5. PROFILE SCREEN -->
-    <div class="screen" id="screen-profile">
-      <div class="profile-hero">
-        <div class="profile-avatar-lg" id="profAvatar">U</div>
-        <h2 id="profName">User</h2>
-        <p id="profHandle" style="font-size:13px; opacity:0.9;">@user</p>
-      </div>
-      <div class="card">
-        <label style="font-size:12px; color:var(--muted);">Full Name</label>
-        <input type="text" id="editName" />
-        <label style="font-size:12px; color:var(--muted);">City</label>
-        <input type="text" id="editCity" />
-        <label style="font-size:12px; color:var(--muted);">Bio</label>
-        <input type="text" id="editBio" />
-        <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
-        <button class="btn-outline" style="width:100%; margin-top:10px;" onclick="logoutUser()">Logout</button>
-      </div>
-    </div>
+      <!-- TAB 1: SOCIAL FEED -->
+      <main id="tabFeed" class="app-tab flex-1 flex flex-col">
+        <!-- 24-Hour Statuses Bar -->
+        <div class="bg-white border-b border-orange-100/80 px-3 py-3">
+          <div id="storiesBar" class="flex items-center gap-3 overflow-x-auto no-scrollbar"></div>
+        </div>
 
-    <!-- 5-TAB BOTTOM NAV -->
-    <div class="bottom-nav">
-      <button class="nav-btn active" onclick="openTab('feed', this)"><span class="ico">🏠</span>Feed</button>
-      <button class="nav-btn" onclick="openTab('status', this)"><span class="ico">⭕</span>Status</button>
-      <button class="nav-btn center-match" onclick="openTab('matches', this)"><span class="ico">❤️</span>Matches</button>
-      <button class="nav-btn" onclick="openTab('chat', this)"><span class="ico">💬</span>Chat</button>
-      <button class="nav-btn" onclick="openTab('profile', this)"><span class="ico">👤</span>Profile</button>
+        <!-- Inline Quick Post Composer -->
+        <div class="px-4 pt-3 pb-1">
+          <div class="bg-white rounded-2xl p-3 border border-orange-100 shadow-sm flex items-center gap-2.5">
+            <img id="quickComposerAvatar" src="https://placehold.co/80x80/ff5a00/ffffff?text=U" class="w-9 h-9 rounded-full object-cover flex-shrink-0 border border-orange-200" />
+            <button type="button" onclick="openNewPostModal()" class="flex-1 text-left text-xs text-slate-400 bg-orange-50/70 px-3.5 py-2.5 rounded-full hover:bg-orange-100/70 transition">
+              Share your city, birth month or vibe... 🔥
+            </button>
+          </div>
+        </div>
+
+        <div id="feedList" class="px-4 py-3 space-y-4"></div>
+      </main>
+
+      <!-- TAB 2: 24H STATUSES -->
+      <main id="tabStatus" class="app-tab hidden flex-1 px-4 pt-4 pb-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">24-Hour Statuses</h2>
+            <p class="text-xs text-slate-500">Auto-expires after 24 hours</p>
+          </div>
+          <button type="button" onclick="openNewStatusModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white text-xs font-extrabold shadow-md active:scale-95 transition">
+            + Add Status
+          </button>
+        </div>
+        <div id="statusGrid" class="grid grid-cols-2 gap-3"></div>
+      </main>
+
+      <!-- TAB 3: MATCHES (DAILY OWNER CHALLENGE + REAL FILTER + REQUEST A CHAT) -->
+      <main id="tabMatches" class="app-tab hidden flex-1 px-4 pt-4 pb-6 space-y-4">
+        <!-- Daily Owner Challenge Card -->
+        <div id="challengeCard" class="rounded-3xl p-4 text-white shadow-lg relative overflow-hidden" style="background: linear-gradient(135deg, #ff5a00 0%, #ff2d55 100%);">
+          <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-amber-300/25"></div>
+          <div class="flex items-center justify-between mb-2 relative z-10">
+            <span class="px-2.5 py-0.5 rounded-full bg-black/20 text-amber-300 text-[10px] font-extrabold uppercase tracking-wide flex items-center gap-1">
+              <i class="fa-solid fa-crown"></i> Daily Owner Challenge
+            </span>
+            <span id="challengeTimeLeft" class="text-[10px] font-bold text-white/90">24h</span>
+          </div>
+          <h2 id="challengeTitle" class="text-lg font-black leading-tight relative z-10">Loading challenge...</h2>
+          <p id="challengePrompt" class="text-xs text-orange-100 mt-1 mb-3 relative z-10">Owner se active challenge aa raha hai.</p>
+
+          <form id="challengeForm" onsubmit="submitChallengeAnswer(event)" class="flex gap-2 relative z-10">
+            <input id="challengeAnswerInput" type="text" placeholder="Enter your answer..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold outline-none placeholder:text-slate-400" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-orange-950 text-xs font-black shadow-md active:scale-95 transition whitespace-nowrap">
+              Match 🔥
+            </button>
+          </form>
+        </div>
+
+        <!-- Incoming Chat Requests Section -->
+        <div id="incomingRequestsBox" class="hidden bg-white rounded-3xl p-4 border border-orange-100 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-bell text-orange-500"></i> Chat Requests
+            </h3>
+            <span id="reqCountBadge" class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[10px] font-extrabold">0 New</span>
+          </div>
+          <div id="incomingRequestsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Filter Switcher: My Matches vs All Club Members -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 id="matchedHeading" class="text-sm font-black text-slate-900">Matched Members ✨</h3>
+            <div class="flex bg-orange-100/70 p-0.5 rounded-xl">
+              <button type="button" onclick="setMatchViewMode('matched')" id="btnModeMatched" class="px-3 py-1 rounded-lg text-[10px] font-extrabold bg-white text-orange-600 shadow-sm transition">My Matches</button>
+              <button type="button" onclick="setMatchViewMode('all')" id="btnModeAll" class="px-3 py-1 rounded-lg text-[10px] font-bold text-slate-500 transition">All Members</button>
+            </div>
+          </div>
+          <div id="matchedUsersList" class="space-y-2.5"></div>
+        </div>
+      </main>
+
+      <!-- TAB 4: CLUB CHAT -->
+      <main id="tabChat" class="app-tab hidden flex-1 flex flex-col h-[calc(100vh-132px)] bg-white">
+        <div id="chatInboxView" class="flex-1 flex flex-col h-full">
+          <div class="px-4 pt-3 pb-2.5 border-b border-orange-100 bg-white">
+            <div class="flex items-center justify-between mb-2.5">
+              <div>
+                <h2 class="text-base font-black text-slate-900">Club Chat 💬</h2>
+                <p class="text-[11px] text-slate-500">Common Group & Accepted DMs</p>
+              </div>
+            </div>
+            <div class="flex gap-1.5 bg-orange-50 p-1 rounded-xl">
+              <button type="button" onclick="setChatFilter('all')" data-filter="all" class="chat-filter-btn flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-white text-orange-600 shadow-sm transition">All</button>
+              <button type="button" onclick="setChatFilter('group')" data-filter="group" class="chat-filter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-500 transition">Groups</button>
+              <button type="button" onclick="setChatFilter('dm')" data-filter="dm" class="chat-filter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-500 transition">Single (DM)</button>
+            </div>
+          </div>
+          <div id="chatInboxList" class="flex-1 overflow-y-auto divide-y divide-orange-50"></div>
+        </div>
+
+        <div id="chatRoomView" class="hidden flex-1 flex flex-col h-full">
+          <div class="px-3 py-2.5 border-b border-orange-100 bg-white flex items-center gap-2.5">
+            <button type="button" onclick="closeChatRoom()" class="w-8 h-8 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center active:scale-95 transition">
+              <i class="fa-solid fa-arrow-left text-xs"></i>
+            </button>
+            <img id="roomAvatar" src="https://placehold.co/80x80/ff5a00/ffffff?text=SC" class="w-9 h-9 rounded-full object-cover border border-orange-200" />
+            <div class="flex-1 min-w-0">
+              <h3 id="roomTitle" class="text-sm font-extrabold text-slate-900 truncate leading-tight">Chat Room</h3>
+              <p id="roomSubtitle" class="text-[10px] font-bold text-emerald-500 truncate">Online</p>
+            </div>
+            <span id="roomTypeBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-50 text-orange-600">Group</span>
+          </div>
+
+          <div id="chatMessages" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 bg-[#fff7ed]"></div>
+
+          <div class="px-3 py-1.5 bg-white border-t border-orange-100 flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="appendChatEmoji('👋')" class="text-base hover:scale-125 transition">👋</button>
+            <button type="button" onclick="appendChatEmoji('🔥')" class="text-base hover:scale-125 transition">🔥</button>
+            <button type="button" onclick="appendChatEmoji('😂')" class="text-base hover:scale-125 transition">😂</button>
+            <button type="button" onclick="appendChatEmoji('❤️')" class="text-base hover:scale-125 transition">❤️</button>
+            <button type="button" onclick="appendChatEmoji('👑')" class="text-base hover:scale-125 transition">👑</button>
+            <button type="button" onclick="appendChatEmoji('✨')" class="text-base hover:scale-125 transition">✨</button>
+            <button type="button" onclick="appendChatEmoji('😉')" class="text-base hover:scale-125 transition">😉</button>
+          </div>
+
+          <form onsubmit="sendChatMessage(event)" class="p-3 pt-2 bg-white border-t border-orange-100 flex items-center gap-2">
+            <input id="chatInput" type="text" placeholder="Type a message..." class="flex-1 px-4 py-2.5 rounded-full bg-orange-50 text-sm outline-none focus:ring-2 focus:ring-orange-400" />
+            <button type="submit" class="w-10 h-10 rounded-full bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white flex items-center justify-center shadow-md active:scale-95 transition">
+              <i class="fa-solid fa-paper-plane text-sm"></i>
+            </button>
+          </form>
+        </div>
+      </main>
+
+      <!-- TAB 5: PROFILE -->
+      <main id="tabProfile" class="app-tab hidden flex-1 pb-8">
+        <div class="relative h-32 w-full overflow-hidden" style="background: linear-gradient(135deg, #ff5a00 0%, #ff2d55 100%);">
+          <svg class="absolute -right-6 -top-6 w-36 h-36 opacity-20"><use href="#tsc-logo-svg"></use></svg>
+          <svg class="absolute bottom-0 left-0 w-full h-8" viewBox="0 0 1440 120" preserveAspectRatio="none">
+            <path fill="#fffaf5" d="M0,60 C480,130 960,10 1440,80 L1440,120 L0,120 Z"></path>
+          </svg>
+        </div>
+
+        <div class="px-4 -mt-16 relative z-10">
+          <div class="bg-white rounded-3xl p-5 shadow-md border border-orange-100 text-center mb-4">
+            <div class="relative w-24 h-24 mx-auto -mt-12 mb-3">
+              <img id="profileAvatarImg" src="https://placehold.co/200x200/ff5a00/ffffff?text=U" alt="Profile" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg" />
+              <span class="absolute top-0 left-0 w-7 h-7 rounded-full bg-amber-400 text-orange-950 flex items-center justify-center border-2 border-white shadow text-xs">
+                <i class="fa-solid fa-crown"></i>
+              </span>
+            </div>
+
+            <h2 id="profileNameLabel" class="text-xl font-black text-slate-900">Member</h2>
+            <p id="profileUsernameLabel" class="text-xs font-bold text-orange-600">@member</p>
+            <p id="profileBioLabel" class="text-xs text-slate-500 mt-1.5">Single & Ready for 2027</p>
+
+            <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-orange-100">
+              <div>
+                <p id="statPosts" class="text-lg font-black text-slate-900">0</p>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Posts</p>
+              </div>
+              <div class="border-x border-orange-100">
+                <p id="statMatches" class="text-lg font-black text-orange-600">0</p>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Matches</p>
+              </div>
+              <div>
+                <p id="statChats" class="text-lg font-black text-slate-900">0</p>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Chats</p>
+              </div>
+            </div>
+          </div>
+
+          <a href="https://t.me/+JCys2tqqJ2ZiYTFl" target="_blank" class="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white flex items-center justify-between shadow-md active:scale-[0.98] transition">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-brands fa-telegram text-xl"></i></div>
+              <div>
+                <p class="text-xs font-black">Join Official Telegram</p>
+                <p class="text-[10px] text-sky-100">@THESINGLECLUB • Daily Games</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+          </a>
+
+          <form onsubmit="saveProfile(event)" class="bg-white rounded-3xl p-5 shadow-sm border border-orange-100 space-y-3">
+            <h3 class="text-sm font-black text-slate-800 mb-1">Edit Profile Details</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="editName" type="text" placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-orange-50/50 border border-orange-200 text-xs font-semibold outline-none focus:border-orange-500" />
+              <input id="editCity" type="text" placeholder="City" class="w-full px-3.5 py-2.5 rounded-xl bg-orange-50/50 border border-orange-200 text-xs font-semibold outline-none focus:border-orange-500" />
+            </div>
+            <textarea id="editBio" rows="2" placeholder="Your vibe / bio..." class="w-full px-3.5 py-2.5 rounded-xl bg-orange-50/50 border border-orange-200 text-xs font-semibold outline-none focus:border-orange-500 resize-none"></textarea>
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-xs shadow-md active:scale-[0.98] transition">
+              Save Profile Changes
+            </button>
+            <button type="button" onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-red-50 text-red-600 font-bold text-xs hover:bg-red-100 transition">
+              Log Out
+            </button>
+          </form>
+        </div>
+      </main>
+
+      <!-- 5-TAB BOTTOM NAVIGATION -->
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white/95 backdrop-blur-md border-t border-orange-100 px-2 py-2 flex items-end justify-around z-40">
+        <button type="button" onclick="switchAppTab('Feed')" class="nav-btn flex flex-col items-center gap-0.5 w-14 text-orange-600 font-extrabold" data-tab="Feed">
+          <i class="fa-solid fa-house text-lg"></i>
+          <span class="text-[10px]">Feed</span>
+        </button>
+        <button type="button" onclick="switchAppTab('Status')" class="nav-btn flex flex-col items-center gap-0.5 w-14 text-slate-400 font-semibold" data-tab="Status">
+          <i class="fa-solid fa-circle-dot text-lg"></i>
+          <span class="text-[10px]">Status</span>
+        </button>
+        <button type="button" onclick="switchAppTab('Matches')" class="nav-btn flex flex-col items-center -mt-5 w-16 text-slate-500 font-bold relative" data-tab="Matches">
+          <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-[#ff5a00] via-[#ff2d55] to-[#fbbf24] text-white flex items-center justify-center border-4 border-white match-fab">
+            <i class="fa-solid fa-heart text-lg"></i>
+          </div>
+          <span class="text-[10px] mt-0.5">Matches</span>
+          <span id="navReqDot" class="hidden w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-white absolute top-0 right-2"></span>
+        </button>
+        <button type="button" onclick="switchAppTab('Chat')" class="nav-btn flex flex-col items-center gap-0.5 w-14 text-slate-400 font-semibold relative" data-tab="Chat">
+          <i class="fa-solid fa-comments text-lg"></i>
+          <span class="text-[10px]">Club Chat</span>
+        </button>
+        <button type="button" onclick="switchAppTab('Profile')" class="nav-btn flex flex-col items-center gap-0.5 w-14 text-slate-400 font-semibold" data-tab="Profile">
+          <i class="fa-solid fa-user text-lg"></i>
+          <span class="text-[10px]">Profile</span>
+        </button>
+      </nav>
     </div>
   </div>
 
-</div>
+  <!-- Add 24h Status Modal -->
+  <div id="newStatusModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-black text-slate-900">Add 24-Hour Status</h3>
+        <button type="button" onclick="closeModal('newStatusModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <textarea id="statusTextInput" rows="3" placeholder="What's your vibe today? (Auto-deletes in 24h)" class="w-full p-3 rounded-2xl bg-orange-50/50 border border-orange-200 text-sm outline-none focus:border-orange-500 mb-3 resize-none"></textarea>
+      <div class="flex gap-2 mb-4">
+        <button type="button" onclick="setStatusBg('linear-gradient(135deg,#ff5a00,#ff2d55)')" class="w-8 h-8 rounded-full bg-gradient-to-br from-[#ff5a00] to-[#ff2d55] border-2 border-white shadow"></button>
+        <button type="button" onclick="setStatusBg('linear-gradient(135deg,#f59e0b,#ef4444)')" class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500 to-red-500 border-2 border-white shadow"></button>
+        <button type="button" onclick="setStatusBg('linear-gradient(135deg,#ec4899,#f43f5e)')" class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-rose-500 border-2 border-white shadow"></button>
+        <button type="button" onclick="setStatusBg('linear-gradient(135deg,#6366f1,#8b5cf6)')" class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 border-2 border-white shadow"></button>
+      </div>
+      <button type="button" onclick="publishStatus()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-sm shadow-lg active:scale-95 transition">
+        Share Status (24h)
+      </button>
+    </div>
+  </div>
 
-<!-- Status Viewer Modal -->
-<div class="modal-bg hidden" id="statusModal" onclick="this.classList.add('hidden')">
-  <div class="modal-card" id="statusModalBody" style="color:#fff; text-align:center; padding:42px 24px;"></div>
-</div>
+  <!-- Full-Screen Status Viewer Modal -->
+  <div id="statusViewerModal" class="hidden fixed inset-0 z-50 bg-slate-950 flex items-center justify-center">
+    <div id="statusViewerBg" class="w-full max-w-[440px] h-full max-h-[820px] relative flex flex-col justify-between p-5 text-white">
+      <div>
+        <div class="w-full h-1 bg-white/30 rounded-full overflow-hidden mb-4">
+          <div id="statusProgressBar" class="h-full bg-white story-progress"></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <img id="viewerAvatar" src="https://placehold.co/100x100/ffffff/ff5a00?text=U" class="w-9 h-9 rounded-full object-cover border border-white/50" />
+            <div>
+              <p id="viewerUsername" class="text-sm font-bold leading-none">@user</p>
+              <p id="viewerTimeLeft" class="text-[11px] text-white/80">23h left</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeStatusViewer()" class="w-9 h-9 rounded-full bg-black/25 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="text-center px-4">
+        <p id="viewerText" class="text-2xl font-black leading-snug drop-shadow"></p>
+      </div>
+      <div class="text-center text-xs text-white/75">Auto-expires after 24 hours • Tap X to close</div>
+    </div>
+  </div>
 
-<script>
-  // =====================================================
-  // APNA GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KARO:
-  // =====================================================
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZ4A1VG0hVxe7uglAtc8li0RSAZ3UUpRRP1iJdoXj5ZA7BL2I2zHPdLuy_a2bLj9zw/exec';
+  <!-- New Post Modal -->
+  <div id="newPostModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-black text-slate-900">Create Feed Post</h3>
+        <button type="button" onclick="closeModal('newPostModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <textarea id="newPostInput" rows="3" placeholder="Share your city, birth month, or vibe... 🔥" class="w-full p-3 rounded-2xl bg-orange-50/50 border border-orange-200 text-sm outline-none focus:border-orange-500 mb-3 resize-none"></textarea>
+      <button type="button" onclick="publishPost()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-sm shadow-lg active:scale-95 transition">
+        Post to Feed
+      </button>
+    </div>
+  </div>
 
-  let currentUser = JSON.parse(localStorage.getItem('tsc_real_user') || 'null');
-  let pendingUser = null;
-  let db = { posts: [], statuses: [], messages: [], requests: [], users: [], activeChallenge: null };
-  let activeChatRoom = null;
-  let activeChatType = 'group';
-  let chatFilter = 'all';
+  <script>
+    // Your Real Google Apps Script Web App URL
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZ4A1VG0hVxe7uglAtc8li0RSAZ3UUpRRP1iJdoXj5ZA7BL2I2zHPdLuy_a2bLj9zw/exec';
+    const DAY_MS = 24 * 60 * 60 * 1000;
 
-  // 5-tap logo → Admin Password Prompt → admin.html
-  let logoClicks = 0;
-  let logoTimer = null;
-  function logoTap() {
-    logoClicks++;
-    clearTimeout(logoTimer);
-    logoTimer = setTimeout(() => { logoClicks = 0; }, 1500);
-    if (logoClicks >= 5) {
-      logoClicks = 0;
-      const pwd = prompt('Enter Admin Password:');
-      if (pwd === 'thesettingclub@2027') {
-        sessionStorage.setItem('tsc_admin_pass', pwd);
-        window.location.href = 'admin.html';
-      } else if (pwd !== null) {
-        alert('Galat password!');
+    let currentUser = JSON.parse(localStorage.getItem('tsc_real_user') || 'null');
+    let pendingUser = null;
+    let db = { posts: [], statuses: [], messages: [], requests: [], users: [], activeChallenge: null };
+
+    let isSignupMode = false;
+    let currentStatusBg = 'linear-gradient(135deg,#ff5a00,#ff2d55)';
+    let statusViewerTimeout = null;
+    let activeChatRoom = null;
+    let activeChatType = 'group';
+    let chatFilter = 'all';
+    let matchViewMode = 'matched';
+    let toastTimer = null;
+
+    // 5-tap logo → Admin Password Prompt → admin.html
+    let logoClicks = 0;
+    let logoTimer = null;
+    function logoTap() {
+      logoClicks++;
+      clearTimeout(logoTimer);
+      logoTimer = setTimeout(() => { logoClicks = 0; }, 1500);
+      if (logoClicks >= 5) {
+        logoClicks = 0;
+        const pwd = prompt('Enter Admin Password:');
+        if (pwd === 'thesettingclub@2027') {
+          sessionStorage.setItem('tsc_admin_pass', pwd);
+          window.location.href = 'admin.html';
+        } else if (pwd !== null) {
+          alert('Galat password!');
+        }
       }
     }
-  }
 
-  function switchAuthTab(t) {
-    document.getElementById('tabLoginBtn').classList.toggle('active', t === 'login');
-    document.getElementById('tabSignBtn').classList.toggle('active', t === 'signup');
-    document.getElementById('loginForm').classList.toggle('hidden', t !== 'login');
-    document.getElementById('signupForm').classList.toggle('hidden', t !== 'signup');
-    document.getElementById('authMsg').innerText = '';
-  }
-
-  async function doLogin(e) {
-    e.preventDefault();
-    const msg = document.getElementById('authMsg');
-    if (!SCRIPT_URL) { msg.innerText = 'SCRIPT_URL configure karo pehle!'; return; }
-    msg.innerText = 'Checking...';
-    const res = await fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({
-        action: 'login',
-        username: document.getElementById('loginUser').value.trim(),
-        password: document.getElementById('loginPass').value
-      })
-    });
-    const data = await res.json();
-    if (data.status === 'ok') {
-      pendingUser = data.user;
-      showOtp();
-    } else {
-      msg.innerText = data.message || 'Login failed';
+    function avatarUrl(name, bg = 'ff5a00') {
+      const letter = (name || 'U')[0].toUpperCase();
+      return 'https://placehold.co/100x100/' + bg + '/ffffff?text=' + encodeURIComponent(letter);
     }
-  }
 
-  async function doSignup(e) {
-    e.preventDefault();
-    const msg = document.getElementById('authMsg');
-    if (!SCRIPT_URL) { msg.innerText = 'SCRIPT_URL configure karo pehle!'; return; }
-    msg.innerText = 'Creating account...';
-    const res = await fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function showToast(text, icon = 'fa-circle-check') {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = text;
+      document.getElementById('toastIcon').className = 'fa-solid ' + icon + ' text-amber-400';
+      document.getElementById('toastActionBtn').classList.add('hidden');
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('show'), 3200);
+    }
+
+    // ==================== AUTH & OTP ====================
+    function toggleAuthMode() {
+      isSignupMode = !isSignupMode;
+      document.getElementById('signupFields').classList.toggle('hidden', !isSignupMode);
+      document.getElementById('authTitle').textContent = isSignupMode ? 'Join The Club' : 'Welcome Back';
+      document.getElementById('authSubtitle').textContent = isSignupMode ? 'Create your profile & find your 2027 match.' : 'Pick up right where you left off.';
+      document.getElementById('authSubmitBtn').textContent = isSignupMode ? 'Create Account 🔥' : 'Log in 🔥';
+      document.getElementById('toggleAuthPrompt').textContent = isSignupMode ? 'Already a member?' : 'New here?';
+      document.getElementById('toggleAuthBtn').textContent = isSignupMode ? 'Log in' : 'Sign up';
+      document.getElementById('authErrorMsg').textContent = '';
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('authPassword');
+      const eye = document.getElementById('eyeIcon');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      eye.className = inp.type === 'password' ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('authErrorMsg');
+      errEl.textContent = isSignupMode ? 'Creating account...' : 'Checking login...';
+
+      const payload = isSignupMode ? {
         action: 'signup',
-        name: document.getElementById('signName').value.trim(),
-        username: document.getElementById('signUser').value.trim(),
-        phone: document.getElementById('signPhone').value.trim(),
-        city: document.getElementById('signCity').value.trim(),
-        password: document.getElementById('signPass').value
-      })
-    });
-    const data = await res.json();
-    if (data.status === 'ok') {
-      pendingUser = data.user;
-      showOtp();
-    } else {
-      msg.innerText = data.message || 'Signup failed';
-    }
-  }
+        name: document.getElementById('authName').value.trim(),
+        username: document.getElementById('authUsername').value.trim(),
+        phone: document.getElementById('authPhone').value.trim(),
+        city: document.getElementById('authCity').value.trim(),
+        password: document.getElementById('authPassword').value
+      } : {
+        action: 'login',
+        username: document.getElementById('authUsername').value.trim(),
+        password: document.getElementById('authPassword').value
+      };
 
-  function showOtp() {
-    document.getElementById('authView').classList.add('hidden');
-    document.getElementById('otpView').classList.remove('hidden');
-    const boxes = document.querySelectorAll('.otp-box');
-    boxes.forEach((b, i) => {
-      b.value = '';
-      b.oninput = () => { if (b.value && boxes[i + 1]) boxes[i + 1].focus(); };
-    });
-    boxes[0].focus();
-  }
-
-  async function verifyOtp() {
-    const boxes = document.querySelectorAll('.otp-box');
-    const otp = Array.from(boxes).map(b => b.value).join('');
-    const msg = document.getElementById('otpMsg');
-    if (otp.length !== 6) { msg.innerText = '6 digit OTP daalo'; return; }
-
-    const res = await fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'verifyOtp', otp })
-    });
-    const data = await res.json();
-    if (data.status === 'ok') {
-      currentUser = pendingUser;
-      localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
-      enterMainApp();
-    } else {
-      msg.innerText = 'Galat OTP!';
-      const wrap = document.getElementById('otpBoxesWrap');
-      wrap.classList.remove('shake');
-      void wrap.offsetWidth;
-      wrap.classList.add('shake');
-    }
-  }
-
-  function enterMainApp() {
-    document.getElementById('authView').classList.add('hidden');
-    document.getElementById('otpView').classList.add('hidden');
-    document.getElementById('mainApp').classList.remove('hidden');
-    fillProfile();
-    syncData();
-  }
-
-  function openTab(name, btn) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById('screen-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-
-  async function syncData() {
-    if (!SCRIPT_URL) return;
-    const res = await fetch(SCRIPT_URL + '?action=getAll');
-    const data = await res.json();
-    if (data.status === 'ok') {
-      db = data;
-      renderFeed();
-      renderStatuses();
-      renderMatches();
-      renderChatInbox();
-      if (activeChatRoom) renderChatMessages();
-    }
-  }
-
-  // FEED
-  function renderFeed() {
-    const el = document.getElementById('feedList');
-    if (!db.posts.length) { el.innerHTML = '<div class="empty">Abhi koi post nahi hai. Pehla post karo!</div>'; return; }
-    el.innerHTML = db.posts.map(p => `
-      <div class="card">
-        <div class="post-head">
-          <div class="user-row">
-            <div class="avatar">${(p.username || 'U')[0].toUpperCase()}</div>
-            <div><div style="font-weight:700; font-size:14px;">@${p.username}</div><div style="font-size:11px; color:var(--muted);">${p.city || ''} • ${p.timestamp || ''}</div></div>
-          </div>
-          ${p.username !== currentUser.username ? `<button class="btn-outline" onclick="sendChatRequest('${p.username}')">DM</button>` : ''}
-        </div>
-        <div class="post-body">${p.content}</div>
-        <button class="refresh-btn" onclick="likePost('${p.id}')">❤️ ${p.likes || 0}</button>
-      </div>
-    `).join('');
-  }
-
-  async function publishPost() {
-    const content = document.getElementById('newPostInput').value.trim();
-    if (!content) return;
-    document.getElementById('newPostInput').value = '';
-    await fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'addPost', username: currentUser.username, city: currentUser.city, content })
-    });
-    syncData();
-  }
-
-  async function likePost(id) {
-    await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'likePost', id }) });
-    syncData();
-  }
-
-  // STATUS (24h)
-  function renderStatuses() {
-    const el = document.getElementById('statusList');
-    if (!db.statuses.length) { el.innerHTML = '<div class="empty" style="grid-column:1/-1;">Abhi koi active status nahi hai.</div>'; return; }
-    el.innerHTML = db.statuses.map(s => `
-      <div class="status-card" style="background:${s.bg};" onclick="viewStatus('${s.username}', '${s.text.replace(/'/g, '')}', '${s.bg}')">
-        <span>@${s.username}</span>
-        <div>${s.text}</div>
-      </div>
-    `).join('');
-  }
-
-  async function publishStatus() {
-    const text = document.getElementById('newStatusInput').value.trim();
-    if (!text) return;
-    document.getElementById('newStatusInput').value = '';
-    const colors = ['linear-gradient(135deg,#ff5500,#e11d48)', 'linear-gradient(135deg,#f59e0b,#ef4444)', 'linear-gradient(135deg,#ec4899,#8b5cf6)'];
-    await fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'addStatus', username: currentUser.username, text, bg: colors[Math.floor(Math.random() * colors.length)] })
-    });
-    syncData();
-  }
-
-  function viewStatus(user, text, bg) {
-    const body = document.getElementById('statusModalBody');
-    body.style.background = bg;
-    body.innerHTML = `<div style="font-size:13px; opacity:0.85; margin-bottom:10px;">@${user}</div><div style="font-size:18px; font-weight:700;">${text}</div>`;
-    document.getElementById('statusModal').classList.remove('hidden');
-  }
-
-  // MATCHES & OWNER CHALLENGE
-  function renderMatches() {
-    const chBox = document.getElementById('activeChallengeBox');
-    const ch = db.activeChallenge;
-    if (!ch) {
-      chBox.innerHTML = '<div class="card empty">Abhi koi active Daily Challenge nahi hai.</div>';
-    } else {
-      const hrs = ch.expiresAt ? Math.max(0, Math.round((Number(ch.expiresAt) - Date.now()) / 3600000)) : 24;
-      chBox.innerHTML = `
-        <div class="challenge-banner">
-          <span class="pill">LIVE • ${hrs}h left</span>
-          <h3 style="font-size:17px;">${ch.title}</h3>
-          <p style="font-size:13px; opacity:0.95; margin:4px 0 12px;">${ch.prompt}</p>
-          <input id="myMatchAns" value="${currentUser.matchValue || ''}" placeholder="Apna answer likho..." style="background:#fff; color:#111; border:none; margin-bottom:8px;" />
-          <button class="btn-primary" style="background:#1c1917;" onclick="saveMatchAnswer()">Save & Find Matches</button>
-        </div>
-      `;
-    }
-
-    // Filter matching users
-    const myAns = (currentUser.matchValue || '').trim().toLowerCase();
-    const matched = myAns
-      ? db.users.filter(u => u.username !== currentUser.username && String(u.matchValue || '').trim().toLowerCase() === myAns)
-      : [];
-
-    const mList = document.getElementById('matchedUsersList');
-    if (!myAns) {
-      mList.innerHTML = '<div class="empty">Upar challenge ka answer daalo aur matches dekho!</div>';
-    } else if (!matched.length) {
-      mList.innerHTML = '<div class="empty">Abhi tak kisi ka answer match nahi hua.</div>';
-    } else {
-      mList.innerHTML = matched.map(u => `
-        <div class="match-card">
-          <div><b>${u.name}</b> <span style="font-size:12px; color:var(--muted);">@${u.username}</span><div style="font-size:11px; color:var(--muted);">${u.city}</div></div>
-          <button class="btn-sm" onclick="sendChatRequest('${u.username}')">Request Chat</button>
-        </div>
-      `).join('');
-    }
-
-    // Incoming requests
-    const reqs = db.requests.filter(r => r.toUser === currentUser.username && r.status === 'pending');
-    const rList = document.getElementById('incomingRequestsList');
-    if (!reqs.length) {
-      rList.innerHTML = '<div class="empty">Koi pending request nahi hai.</div>';
-    } else {
-      rList.innerHTML = reqs.map(r => `
-        <div class="match-card">
-          <div><b>@${r.fromUser}</b> chat karna chahta hai</div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-sm" onclick="respondReq('${r.id}', 'accepted')">Accept</button>
-            <button class="btn-outline" onclick="respondReq('${r.id}', 'declined')">Reject</button>
-          </div>
-        </div>
-      `).join('');
-    }
-  }
-
-  async function saveMatchAnswer() {
-    const val = document.getElementById('myMatchAns').value.trim();
-    currentUser.matchValue = val;
-    localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
-    await fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'updateUser', username: currentUser.username, matchValue: val })
-    });
-    syncData();
-  }
-
-  async function sendChatRequest(toUser) {
-    await fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'sendRequest', fromUser: currentUser.username, toUser })
-    });
-    alert('Chat request bhej di @' + toUser + ' ko!');
-    syncData();
-  }
-
-  async function respondReq(id, status) {
-    await fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'respondRequest', id, status })
-    });
-    syncData();
-  }
-
-  // CHAT
-  function setChatFilter(f, btn) {
-    chatFilter = f;
-    btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderChatInbox();
-  }
-
-  function renderChatInbox() {
-    const rooms = [];
-    if (chatFilter === 'all' || chatFilter === 'group') {
-      rooms.push({ id: 'common_club', title: 'The Setting Club Common', type: 'group' });
-    }
-    if (chatFilter === 'all' || chatFilter === 'dm') {
-      const accepted = db.requests.filter(r => r.status === 'accepted' && (r.fromUser === currentUser.username || r.toUser === currentUser.username));
-      accepted.forEach(r => {
-        const other = r.fromUser === currentUser.username ? r.toUser : r.fromUser;
-        const roomId = [currentUser.username, other].sort().join('__');
-        if (!rooms.some(x => x.id === roomId)) {
-          rooms.push({ id: roomId, title: '@' + other, type: 'dm' });
+      try {
+        const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          pendingUser = data.user;
+          errEl.textContent = '';
+          openOtpFlow();
+        } else {
+          errEl.textContent = data.message || 'Authentication failed';
         }
+      } catch (err) {
+        errEl.textContent = 'Connection error. Please try again.';
+      }
+    }
+
+    function openOtpFlow() {
+      document.getElementById('loginScreen').classList.remove('active');
+      document.getElementById('otpScreen').classList.add('active');
+      document.getElementById('otpUserLabel').textContent = '@' + (pendingUser ? pendingUser.username : 'user');
+
+      document.getElementById('otpHeaderVisual').classList.remove('hidden');
+      document.getElementById('otpInputState').classList.remove('hidden');
+      document.getElementById('otpLoadingState').classList.add('hidden');
+      document.getElementById('otpSuccessState').classList.add('hidden');
+      document.getElementById('otpHeading').textContent = 'Enter Club OTP';
+      document.getElementById('otpErrorText').textContent = '';
+
+      const inputs = document.querySelectorAll('.otp-input');
+      inputs.forEach(i => { i.value = ''; i.classList.remove('error'); });
+      setTimeout(() => inputs[0].focus(), 150);
+    }
+
+    function backToLogin() {
+      document.getElementById('otpScreen').classList.remove('active');
+      document.getElementById('loginScreen').classList.add('active');
+    }
+
+    function initOtpInputs() {
+      const inputs = document.querySelectorAll('.otp-input');
+      inputs.forEach((input, idx) => {
+        input.addEventListener('input', () => {
+          input.value = input.value.replace(/[^0-9]/g, '').slice(0, 1);
+          input.classList.remove('error');
+          if (input.value && idx < inputs.length - 1) inputs[idx + 1].focus();
+          if (Array.from(inputs).every(i => i.value.length === 1)) verifyOtp();
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !input.value && idx > 0) inputs[idx - 1].focus();
+        });
       });
     }
-    const el = document.getElementById('chatRoomsList');
-    if (!rooms.length) { el.innerHTML = '<div class="empty">Abhi koi accepted DM nahi hai.</div>'; return; }
-    el.innerHTML = rooms.map(r => `
-      <div class="chat-list-item" onclick="openChatRoom('${r.id}', '${r.title}', '${r.type}')">
-        <div class="avatar">${r.type === 'group' ? '👑' : r.title[1].toUpperCase()}</div>
-        <div><div style="font-weight:700; font-size:14px;">${r.title}</div><div style="font-size:11px; color:var(--muted);">${r.type === 'group' ? 'Common Group' : 'Private DM'}</div></div>
-      </div>
-    `).join('');
-  }
 
-  function openChatRoom(id, title, type) {
-    activeChatRoom = id;
-    activeChatType = type;
-    document.getElementById('chatRoomTitle').innerText = title;
-    document.getElementById('chatInboxView').classList.add('hidden');
-    document.getElementById('chatRoomView').classList.remove('hidden');
-    renderChatMessages();
-  }
+    async function verifyOtp() {
+      const inputs = document.querySelectorAll('.otp-input');
+      const code = Array.from(inputs).map(i => i.value).join('');
+      if (code.length < 6) {
+        document.getElementById('otpErrorText').textContent = 'Please enter all 6 digits';
+        return;
+      }
 
-  function closeChatRoom() {
-    activeChatRoom = null;
-    document.getElementById('chatRoomView').classList.add('hidden');
-    document.getElementById('chatInboxView').classList.remove('hidden');
-  }
+      document.getElementById('otpInputState').classList.add('hidden');
+      document.getElementById('otpLoadingState').classList.remove('hidden');
 
-  function renderChatMessages() {
-    const msgs = db.messages.filter(m => m.room === activeChatRoom);
-    const el = document.getElementById('chatMsgsList');
-    if (!msgs.length) { el.innerHTML = '<div class="empty">Start conversation!</div>'; return; }
-    el.innerHTML = msgs.map(m => `
-      <div class="bubble ${m.sender === currentUser.username ? 'me' : 'them'}">
-        ${m.sender !== currentUser.username ? `<div style="font-size:10px; font-weight:700; opacity:0.75;">@${m.sender}</div>` : ''}
-        <div>${m.text}</div>
-        <div style="font-size:9px; opacity:0.7; text-align:right; margin-top:2px;">${m.timestamp || ''}</div>
-      </div>
-    `).join('');
-    el.scrollTop = el.scrollHeight;
-  }
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'verifyOtp', otp: code })
+        });
+        const data = await res.json();
+        document.getElementById('otpLoadingState').classList.add('hidden');
 
-  async function sendChatMsg() {
-    const inp = document.getElementById('chatMsgInput');
-    const text = inp.value.trim();
-    if (!text || !activeChatRoom) return;
-    inp.value = '';
-    await fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'sendMessage', room: activeChatRoom, type: activeChatType, sender: currentUser.username, text })
+        if (data.status === 'ok') {
+          currentUser = pendingUser;
+          localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
+          document.getElementById('otpHeaderVisual').classList.add('hidden');
+          document.getElementById('otpSuccessState').classList.remove('hidden');
+        } else {
+          document.getElementById('otpHeading').textContent = "Let's try again";
+          document.getElementById('otpErrorText').textContent = 'Galat OTP! Try again.';
+          document.getElementById('otpInputState').classList.remove('hidden');
+          const boxes = document.getElementById('otpBoxes');
+          inputs.forEach(i => i.classList.add('error'));
+          boxes.classList.remove('shake');
+          void boxes.offsetWidth;
+          boxes.classList.add('shake');
+          setTimeout(() => {
+            inputs.forEach(i => { i.value = ''; i.classList.remove('error'); });
+            inputs[0].focus();
+          }, 800);
+        }
+      } catch (err) {
+        document.getElementById('otpLoadingState').classList.add('hidden');
+        document.getElementById('otpInputState').classList.remove('hidden');
+        document.getElementById('otpErrorText').textContent = 'Network error. Try again.';
+      }
+    }
+
+    function enterMainApp() {
+      document.getElementById('authContainer').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      renderProfile();
+      syncAllData();
+      switchAppTab('Feed');
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('tsc_real_user');
+      location.reload();
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchAppTab(tabName) {
+      document.querySelectorAll('.app-tab').forEach(t => t.classList.add('hidden'));
+      document.getElementById('tab' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === 'Matches') return;
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-orange-600', active);
+        btn.classList.toggle('font-extrabold', active);
+        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('font-semibold', !active);
+      });
+    }
+
+    // ==================== SYNC REAL DATA ====================
+    async function syncAllData() {
+      try {
+        const res = await fetch(SCRIPT_URL + '?action=getAll');
+        const data = await res.json();
+        if (data.status === 'ok') {
+          db = data;
+          renderStatuses();
+          renderFeed();
+          renderMatches();
+          renderChat();
+          renderProfile();
+        }
+      } catch (e) {
+        showToast('Could not refresh data', 'fa-triangle-exclamation');
+      }
+    }
+
+    // ==================== 24-HOUR STATUSES ====================
+    function formatTimeLeft(createdAt) {
+      const rem = Math.max(0, DAY_MS - (Date.now() - Number(createdAt)));
+      const hrs = Math.floor(rem / 3600000);
+      const mins = Math.floor((rem % 3600000) / 60000);
+      return hrs > 0 ? hrs + 'h left' : mins + 'm left';
+    }
+
+    function renderStatuses() {
+      const bar = document.getElementById('storiesBar');
+      const myAv = avatarUrl(currentUser.username);
+
+      bar.innerHTML =
+        '<button type="button" onclick="openNewStatusModal()" class="flex flex-col items-center gap-1 flex-shrink-0">' +
+          '<div class="relative w-14 h-14 rounded-full p-0.5 border-2 border-dashed border-orange-400">' +
+            '<img src="' + myAv + '" class="w-full h-full rounded-full object-cover" />' +
+            '<span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#ff5a00] text-white text-xs font-bold flex items-center justify-center border-2 border-white">+</span>' +
+          '</div>' +
+          '<span class="text-[10px] font-bold text-slate-600 truncate w-14 text-center">Your Status</span>' +
+        '</button>' +
+        db.statuses.map(s =>
+          '<button type="button" onclick="viewStatus(\'' + s.id + '\')" class="flex flex-col items-center gap-1 flex-shrink-0">' +
+            '<div class="story-ring w-14 h-14">' +
+              '<img src="' + avatarUrl(s.username, 'ff2d55') + '" class="w-full h-full rounded-full object-cover border-2 border-white" />' +
+            '</div>' +
+            '<span class="text-[10px] font-bold text-slate-700 truncate w-14 text-center">@' + escapeHtml(s.username) + '</span>' +
+          '</button>'
+        ).join('');
+
+      const grid = document.getElementById('statusGrid');
+      if (!db.statuses.length) {
+        grid.innerHTML = '<div class="col-span-2 bg-white rounded-3xl p-8 text-center text-xs text-slate-400 border border-orange-100">Abhi koi active status nahi hai. Upar <strong>+ Add Status</strong> dabakar apna pehla 24h status lagao!</div>';
+        return;
+      }
+      grid.innerHTML = db.statuses.map(s =>
+        '<button type="button" onclick="viewStatus(\'' + s.id + '\')" class="rounded-3xl p-4 h-44 text-white flex flex-col justify-between text-left shadow-md active:scale-95 transition" style="background:' + (s.bg || 'linear-gradient(135deg,#ff5a00,#ff2d55)') + ';">' +
+          '<div class="flex items-center gap-2">' +
+            '<img src="' + avatarUrl(s.username, 'ff2d55') + '" class="w-7 h-7 rounded-full object-cover border border-white/60" />' +
+            '<span class="text-[11px] font-bold truncate">@' + escapeHtml(s.username) + '</span>' +
+          '</div>' +
+          '<p class="text-xs font-bold leading-snug">' + escapeHtml(s.text) + '</p>' +
+          '<span class="text-[10px] text-white/85 font-semibold"><i class="fa-regular fa-clock mr-1"></i>' + formatTimeLeft(s.createdAt) + '</span>' +
+        '</button>'
+      ).join('');
+    }
+
+    function openNewStatusModal() { document.getElementById('newStatusModal').classList.remove('hidden'); }
+    function setStatusBg(bg) { currentStatusBg = bg; }
+
+    async function publishStatus() {
+      const text = document.getElementById('statusTextInput').value.trim();
+      if (!text) return;
+      document.getElementById('statusTextInput').value = '';
+      closeModal('newStatusModal');
+      showToast('Sharing status...', 'fa-spinner');
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'addStatus', username: currentUser.username, text, bg: currentStatusBg })
+      });
+      await syncAllData();
+      showToast('Status posted! Auto-expires in 24h', 'fa-clock');
+    }
+
+    function viewStatus(id) {
+      const s = db.statuses.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('statusViewerBg').style.background = s.bg || 'linear-gradient(135deg,#ff5a00,#ff2d55)';
+      document.getElementById('viewerAvatar').src = avatarUrl(s.username, 'ff2d55');
+      document.getElementById('viewerUsername').textContent = '@' + s.username;
+      document.getElementById('viewerTimeLeft').textContent = formatTimeLeft(s.createdAt);
+      document.getElementById('viewerText').textContent = s.text;
+      const bar = document.getElementById('statusProgressBar');
+      bar.classList.remove('story-progress');
+      void bar.offsetWidth;
+      bar.classList.add('story-progress');
+      document.getElementById('statusViewerModal').classList.remove('hidden');
+      clearTimeout(statusViewerTimeout);
+      statusViewerTimeout = setTimeout(closeStatusViewer, 5000);
+    }
+
+    function closeStatusViewer() {
+      clearTimeout(statusViewerTimeout);
+      document.getElementById('statusViewerModal').classList.add('hidden');
+    }
+
+    // ==================== SOCIAL FEED ====================
+    function renderFeed() {
+      document.getElementById('quickComposerAvatar').src = avatarUrl(currentUser.username);
+      const list = document.getElementById('feedList');
+      if (!db.posts.length) {
+        list.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-slate-400 border border-orange-100">Abhi koi post nahi hai. Pehla post share karo! 🔥</div>';
+        return;
+      }
+      list.innerHTML = db.posts.map(p =>
+        '<article class="bg-white rounded-3xl p-4 shadow-sm border border-orange-100">' +
+          '<div class="flex items-center justify-between mb-3">' +
+            '<div class="flex items-center gap-2.5">' +
+              '<img src="' + avatarUrl(p.username) + '" class="w-10 h-10 rounded-full object-cover border border-orange-200" />' +
+              '<div>' +
+                '<h4 class="text-sm font-black text-slate-900 leading-none">@' + escapeHtml(p.username) + '</h4>' +
+                '<p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot text-orange-400 mr-1"></i>' + escapeHtml(p.city || 'India') + ' • ' + escapeHtml(p.timestamp || '') + '</p>' +
+              '</div>' +
+            '</div>' +
+            (p.username !== currentUser.username
+              ? '<button type="button" onclick="sendChatRequest(\'' + p.username + '\')" class="text-[11px] font-extrabold text-orange-600 bg-orange-50 px-3 py-1 rounded-full hover:bg-orange-100 transition">Request DM</button>'
+              : '') +
+          '</div>' +
+          '<p class="text-sm text-slate-800 leading-relaxed mb-3 bg-orange-50/50 p-3.5 rounded-2xl border border-orange-100/70">' + escapeHtml(p.content) + '</p>' +
+          '<div class="flex items-center gap-4">' +
+            '<button type="button" onclick="likePost(\'' + p.id + '\')" class="flex items-center gap-1.5 text-xs font-bold text-rose-500 active:scale-125 transition"><i class="fa-solid fa-heart text-base"></i> ' + (p.likes || 0) + '</button>' +
+          '</div>' +
+        '</article>'
+      ).join('');
+    }
+
+    function openNewPostModal() { document.getElementById('newPostModal').classList.remove('hidden'); }
+
+    async function publishPost() {
+      const content = document.getElementById('newPostInput').value.trim();
+      if (!content) return;
+      document.getElementById('newPostInput').value = '';
+      closeModal('newPostModal');
+      showToast('Posting...', 'fa-spinner');
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'addPost', username: currentUser.username, city: currentUser.city || '', content })
+      });
+      await syncAllData();
+      showToast('Post shared to Club Feed! 🔥');
+    }
+
+    async function likePost(id) {
+      await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'likePost', id }) });
+      syncAllData();
+    }
+
+    // ==================== MATCHES & DAILY OWNER CHALLENGE ====================
+    function renderMatches() {
+      const ch = db.activeChallenge;
+      if (!ch) {
+        document.getElementById('challengeTitle').textContent = 'No Active Challenge Yet';
+        document.getElementById('challengePrompt').textContent = 'Admin panel (5-tap logo) se Daily Challenge add karo!';
+        document.getElementById('challengeTimeLeft').textContent = '--';
+      } else {
+        const hrs = ch.expiresAt ? Math.max(0, Math.round((Number(ch.expiresAt) - Date.now()) / 3600000)) : 24;
+        document.getElementById('challengeTitle').textContent = ch.title;
+        document.getElementById('challengePrompt').textContent = ch.prompt;
+        document.getElementById('challengeTimeLeft').textContent = hrs + 'h left';
+      }
+      document.getElementById('challengeAnswerInput').value = currentUser.matchValue || '';
+
+      // Incoming Requests
+      const reqs = db.requests.filter(r => r.toUser === currentUser.username && r.status === 'pending');
+      document.getElementById('reqCountBadge').textContent = reqs.length + ' New';
+      document.getElementById('navReqDot').classList.toggle('hidden', reqs.length === 0);
+      document.getElementById('incomingRequestsBox').classList.toggle('hidden', reqs.length === 0);
+
+      document.getElementById('incomingRequestsList').innerHTML = reqs.map(r =>
+        '<div class="flex items-center gap-3 p-2.5 rounded-2xl bg-orange-50/70 border border-orange-100">' +
+          '<img src="' + avatarUrl(r.fromUser, 'ff2d55') + '" class="w-10 h-10 rounded-full object-cover border border-orange-200" />' +
+          '<div class="flex-1 min-w-0">' +
+            '<p class="text-xs font-black text-slate-900 truncate">@' + escapeHtml(r.fromUser) + '</p>' +
+            '<p class="text-[10px] font-bold text-orange-600 truncate">Wants to chat with you</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5">' +
+            '<button type="button" onclick="respondReq(\'' + r.id + '\', \'accepted\')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-white text-[10px] font-extrabold active:scale-95 transition">Accept ✅</button>' +
+            '<button type="button" onclick="respondReq(\'' + r.id + '\', \'declined\')" class="px-2 py-1.5 rounded-xl bg-slate-200 text-slate-600 text-[10px] font-extrabold active:scale-95 transition">✕</button>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+
+      // Matched Users
+      const myAns = (currentUser.matchValue || '').trim().toLowerCase();
+      const users = db.users.filter(u => {
+        if (u.username === currentUser.username) return false;
+        if (matchViewMode === 'all') return true;
+        if (!myAns) return false;
+        return String(u.matchValue || '').trim().toLowerCase() === myAns;
+      });
+
+      document.getElementById('matchedHeading').textContent = matchViewMode === 'matched'
+        ? 'Matched With You (' + users.length + ') ✨'
+        : 'All Club Members (' + users.length + ')';
+
+      const listEl = document.getElementById('matchedUsersList');
+      if (!users.length) {
+        listEl.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-orange-100">' +
+          (matchViewMode === 'matched' && !myAns ? 'Upar challenge ka answer daal kar <strong>Match 🔥</strong> par click karo!' : 'Abhi koi matching user nahi mila.') +
+          '</div>';
+        return;
+      }
+
+      listEl.innerHTML = users.map(u =>
+        '<div class="bg-white rounded-2xl p-3.5 border border-orange-100 shadow-sm flex items-center gap-3">' +
+          '<img src="' + avatarUrl(u.username) + '" class="w-12 h-12 rounded-full object-cover border-2 border-orange-200 flex-shrink-0" />' +
+          '<div class="flex-1 min-w-0">' +
+            '<h4 class="text-sm font-black text-slate-900 truncate">@' + escapeHtml(u.username) + '</h4>' +
+            '<p class="text-[10px] font-bold text-slate-400 truncate"><i class="fa-solid fa-location-dot text-orange-400 mr-1"></i>' + escapeHtml(u.city || 'India') + '</p>' +
+            (u.matchValue ? '<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-100 text-orange-800 text-[10px] font-extrabold">' + escapeHtml(u.matchValue) + '</span>' : '') +
+          '</div>' +
+          '<button type="button" onclick="sendChatRequest(\'' + u.username + '\')" class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white text-[11px] font-extrabold shadow-sm active:scale-95 transition">Request Chat</button>' +
+        '</div>'
+      ).join('');
+    }
+
+    async function submitChallengeAnswer(e) {
+      e.preventDefault();
+      const val = document.getElementById('challengeAnswerInput').value.trim();
+      if (!val) return;
+      currentUser.matchValue = val;
+      localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'updateUser', username: currentUser.username, matchValue: val })
+      });
+      await syncAllData();
+      showToast('Matches updated for "' + val + '" 🔥', 'fa-heart');
+    }
+
+    function setMatchViewMode(mode) {
+      matchViewMode = mode;
+      document.getElementById('btnModeMatched').className = mode === 'matched'
+        ? 'px-3 py-1 rounded-lg text-[10px] font-extrabold bg-white text-orange-600 shadow-sm transition'
+        : 'px-3 py-1 rounded-lg text-[10px] font-bold text-slate-500 transition';
+      document.getElementById('btnModeAll').className = mode === 'all'
+        ? 'px-3 py-1 rounded-lg text-[10px] font-extrabold bg-white text-orange-600 shadow-sm transition'
+        : 'px-3 py-1 rounded-lg text-[10px] font-bold text-slate-500 transition';
+      renderMatches();
+    }
+
+    async function sendChatRequest(toUser) {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'sendRequest', fromUser: currentUser.username, toUser })
+      });
+      showToast('Chat request sent to @' + toUser + ' ⏳', 'fa-paper-plane');
+      syncAllData();
+    }
+
+    async function respondReq(id, status) {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'respondRequest', id, status })
+      });
+      showToast(status === 'accepted' ? 'Request Accepted! Chat unlocked.' : 'Request declined');
+      syncAllData();
+    }
+
+    // ==================== CLUB CHAT ====================
+    function setChatFilter(filter) {
+      chatFilter = filter;
+      document.querySelectorAll('.chat-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-orange-600', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('font-extrabold', active);
+        btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('font-semibold', !active);
+      });
+      renderChat();
+    }
+
+    function renderChat() {
+      const rooms = [];
+      if (chatFilter === 'all' || chatFilter === 'group') {
+        rooms.push({ id: 'common_club', title: 'The Setting Club Common 👑', type: 'group', avatar: avatarUrl('S') });
+      }
+      if (chatFilter === 'all' || chatFilter === 'dm') {
+        const accepted = db.requests.filter(r => r.status === 'accepted' && (r.fromUser === currentUser.username || r.toUser === currentUser.username));
+        accepted.forEach(r => {
+          const other = r.fromUser === currentUser.username ? r.toUser : r.fromUser;
+          const roomId = [currentUser.username, other].sort().join('__');
+          if (!rooms.some(x => x.id === roomId)) {
+            rooms.push({ id: roomId, title: '@' + other, type: 'dm', avatar: avatarUrl(other, 'ff2d55') });
+          }
+        });
+      }
+
+      const inbox = document.getElementById('chatInboxList');
+      if (!rooms.length) {
+        inbox.innerHTML = '<div class="p-8 text-center text-xs text-slate-400">Abhi koi accepted DM nahi hai. <strong>Matches</strong> mein request accept karo!</div>';
+      } else {
+        inbox.innerHTML = rooms.map(r =>
+          '<button type="button" onclick="openChatRoom(\'' + r.id + '\', \'' + r.title + '\', \'' + r.type + '\')" class="w-full px-4 py-3 flex items-center gap-3 hover:bg-orange-50/40 transition text-left">' +
+            '<img src="' + r.avatar + '" class="w-12 h-12 rounded-full object-cover border border-orange-200" />' +
+            '<div class="flex-1 min-w-0">' +
+              '<h4 class="text-sm font-bold text-slate-900 truncate">' + escapeHtml(r.title) + '</h4>' +
+              '<p class="text-xs text-slate-500">' + (r.type === 'group' ? 'Common Group Chat' : 'Private DM') + '</p>' +
+            '</div>' +
+          '</button>'
+        ).join('');
+      }
+      if (activeChatRoom) renderActiveRoomMessages();
+    }
+
+    function openChatRoom(roomId, title, type) {
+      activeChatRoom = roomId;
+      activeChatType = type;
+      document.getElementById('chatInboxView').classList.add('hidden');
+      document.getElementById('chatRoomView').classList.remove('hidden');
+      document.getElementById('roomTitle').textContent = title;
+      document.getElementById('roomTypeBadge').textContent = type === 'group' ? 'Group' : 'Single';
+      renderActiveRoomMessages();
+    }
+
+    function closeChatRoom() {
+      activeChatRoom = null;
+      document.getElementById('chatRoomView').classList.add('hidden');
+      document.getElementById('chatInboxView').classList.remove('hidden');
+      renderChat();
+    }
+
+    function renderActiveRoomMessages() {
+      const msgs = db.messages.filter(m => m.room === activeChatRoom);
+      const box = document.getElementById('chatMessages');
+      if (!msgs.length) {
+        box.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">Start the conversation! 👋</div>';
+        return;
+      }
+      box.innerHTML = msgs.map(m => {
+        const isMe = m.sender === currentUser.username;
+        return (
+          '<div class="flex items-end gap-2 ' + (isMe ? 'justify-end' : 'justify-start') + '">' +
+            '<div class="max-w-[75%] rounded-2xl px-3.5 py-2 shadow-sm ' + (isMe ? 'bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white rounded-br-sm' : 'bg-white text-slate-800 rounded-bl-sm') + '">' +
+              (!isMe ? '<p class="text-[10px] font-bold text-orange-600 mb-0.5">@' + escapeHtml(m.sender) + '</p>' : '') +
+              '<p class="text-xs leading-relaxed">' + escapeHtml(m.text) + '</p>' +
+              '<p class="text-[9px] mt-1 ' + (isMe ? 'text-orange-100 text-right' : 'text-slate-400') + '">' + escapeHtml(m.timestamp || '') + '</p>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendChatEmoji(emoji) { const inp = document.getElementById('chatInput'); inp.value += emoji; inp.focus(); }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      if (!activeChatRoom) return;
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'sendMessage', room: activeChatRoom, type: activeChatType, sender: currentUser.username, text })
+      });
+      syncAllData();
+    }
+
+    // ==================== PROFILE ====================
+    function renderProfile() {
+      document.getElementById('profileAvatarImg').src = avatarUrl(currentUser.username);
+      document.getElementById('profileNameLabel').textContent = currentUser.name || currentUser.username;
+      document.getElementById('profileUsernameLabel').textContent = '@' + currentUser.username + (currentUser.city ? ' • ' + currentUser.city : '');
+      document.getElementById('profileBioLabel').textContent = currentUser.bio || 'Single & Ready for 2027';
+      document.getElementById('editName').value = currentUser.name || '';
+      document.getElementById('editCity').value = currentUser.city || '';
+      document.getElementById('editBio').value = currentUser.bio || '';
+      document.getElementById('statPosts').textContent = db.posts.filter(p => p.username === currentUser.username).length;
+      const myAns = (currentUser.matchValue || '').trim().toLowerCase();
+      document.getElementById('statMatches').textContent = myAns ? db.users.filter(u => u.username !== currentUser.username && String(u.matchValue || '').trim().toLowerCase() === myAns).length : 0;
+      document.getElementById('statChats').textContent = db.requests.filter(r => r.status === 'accepted' && (r.fromUser === currentUser.username || r.toUser === currentUser.username)).length;
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      currentUser.name = document.getElementById('editName').value.trim();
+      currentUser.city = document.getElementById('editCity').value.trim();
+      currentUser.bio = document.getElementById('editBio').value.trim();
+      localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
+      renderProfile();
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'updateUser', username: currentUser.username, name: currentUser.name, city: currentUser.city, bio: currentUser.bio })
+      });
+      showToast('Profile saved successfully! ✅');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initOtpInputs();
+      if (currentUser) enterMainApp();
     });
-    syncData();
-  }
-
-  // PROFILE
-  function fillProfile() {
-    document.getElementById('profAvatar').innerText = (currentUser.name || currentUser.username || 'U')[0].toUpperCase();
-    document.getElementById('profName').innerText = currentUser.name || currentUser.username;
-    document.getElementById('profHandle').innerText = '@' + currentUser.username + ' • ' + (currentUser.city || '');
-    document.getElementById('editName').value = currentUser.name || '';
-    document.getElementById('editCity').value = currentUser.city || '';
-    document.getElementById('editBio').value = currentUser.bio || '';
-  }
-
-  async function saveProfile() {
-    currentUser.name = document.getElementById('editName').value.trim();
-    currentUser.city = document.getElementById('editCity').value.trim();
-    currentUser.bio = document.getElementById('editBio').value.trim();
-    localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
-    fillProfile();
-    await fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'updateUser', username: currentUser.username, name: currentUser.name, city: currentUser.city, bio: currentUser.bio })
-    });
-    alert('Profile saved!');
-  }
-
-  function logoutUser() {
-    localStorage.removeItem('tsc_real_user');
-    location.reload();
-  }
-
-  if (currentUser) enterMainApp();
-</script>
+  </script>
 </body>
 </html>
