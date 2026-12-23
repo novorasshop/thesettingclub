@@ -55,7 +55,7 @@
     .topbar h1 { font-size: 18px; font-weight: 800; }
     .topbar button {
       background: rgba(255,255,255,0.2); border: none; color: #fff;
-      padding: 6px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;
+      padding: 6px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-left: 6px;
     }
 
     .container { max-width: 960px; margin: 0 auto; padding: 18px; display: grid; gap: 18px; }
@@ -83,9 +83,13 @@
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px; border: 1px solid #f3f4f6; border-radius: 12px; margin-bottom: 8px;
     }
+    .logo-preview {
+      width: 64px; height: 64px; border-radius: 16px; object-fit: cover;
+      border: 2px solid var(--border); background: #fff7ed; flex-shrink: 0;
+    }
     .hidden { display: none !important; }
     .msg { font-size: 13px; text-align: center; margin-top: 8px; color: var(--red); font-weight: 500; }
-    .row { display: flex; gap: 10px; }
+    .row { display: flex; gap: 10px; align-items: center; }
     .row > * { flex: 1; }
   </style>
 </head>
@@ -122,12 +126,26 @@
         <div class="stat-box"><div class="num" id="statOtp">------</div><div class="lbl">Current OTP</div></div>
       </div>
 
+      <!-- Website Logo Control -->
+      <div class="panel">
+        <h3>🖼️ Website Logo Settings</h3>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+          GitHub par upload ki gayi image ka direct URL ya relative path (e.g. <b>logo.png</b>) yahan daalo. Khaali rakhoge toh default crown logo dikhega.
+        </p>
+        <div class="row" style="margin-bottom:8px;">
+          <img id="logoPreviewImg" class="logo-preview hidden" src="" alt="Logo Preview" />
+          <input type="text" id="newLogoInput" placeholder="e.g. logo.png ya https://.../logo.png" style="margin-bottom:0;" oninput="previewLogo(this.value)" />
+          <button class="btn" style="max-width:160px;" onclick="updateLogo()">Save Logo</button>
+        </div>
+        <div class="msg" id="logoMsg" style="text-align:left; color:#15803d;"></div>
+      </div>
+
       <!-- OTP Control -->
       <div class="panel">
         <h3>🔐 OTP Settings</h3>
         <div class="row">
-          <input type="text" id="newOtpInput" maxlength="6" placeholder="Enter 6-digit OTP (e.g. 777777)" />
-          <button class="btn" style="max-width:180px; margin-bottom:12px;" onclick="updateOtp()">Update OTP</button>
+          <input type="text" id="newOtpInput" maxlength="6" placeholder="Enter 6-digit OTP (e.g. 777777)" style="margin-bottom:0;" />
+          <button class="btn" style="max-width:160px;" onclick="updateOtp()">Update OTP</button>
         </div>
         <div class="msg" id="otpMsg" style="text-align:left; color:#15803d;"></div>
       </div>
@@ -166,6 +184,7 @@
                 <th>Username</th>
                 <th>Phone</th>
                 <th>City</th>
+                <th>State</th>
                 <th>Match Answer</th>
               </tr>
             </thead>
@@ -177,25 +196,25 @@
   </div>
 
   <script>
-    // APNA GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KARO:
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZ4A1VG0hVxe7uglAtc8li0RSAZ3UUpRRP1iJdoXj5ZA7BL2I2zHPdLuy_a2bLj9zw/exec';
 
     let adminPass = sessionStorage.getItem('tsc_admin_pass') || '';
+
+    function previewLogo(url) {
+      const img = document.getElementById('logoPreviewImg');
+      const v = (url || '').trim();
+      if (v) {
+        img.src = v;
+        img.classList.remove('hidden');
+      } else {
+        img.classList.add('hidden');
+      }
+    }
 
     async function loginAdmin(e) {
       e.preventDefault();
       const pass = document.getElementById('adminPassInput').value.trim();
       const msg = document.getElementById('loginMsg');
-      if (!SCRIPT_URL) {
-        if (pass === 'thesettingclub@2027') {
-          adminPass = pass;
-          sessionStorage.setItem('tsc_admin_pass', pass);
-          showDash();
-        } else {
-          msg.innerText = 'Galat password!';
-        }
-        return;
-      }
       msg.innerText = 'Checking...';
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
@@ -223,10 +242,6 @@
     }
 
     async function loadAdminData() {
-      if (!SCRIPT_URL) {
-        document.getElementById('otpMsg').innerText = 'Note: SCRIPT_URL abhi blank hai. Deploy karke URL add karo.';
-        return;
-      }
       const res = await fetch(`${SCRIPT_URL}?action=adminData&adminPass=${encodeURIComponent(adminPass)}`);
       const data = await res.json();
       if (data.status !== 'ok') {
@@ -238,10 +253,13 @@
       document.getElementById('statOtp').innerText = data.otp;
       document.getElementById('newOtpInput').value = data.otp;
 
+      const logoUrl = data.logoUrl || '';
+      document.getElementById('newLogoInput').value = logoUrl;
+      previewLogo(logoUrl);
+
       const waiting = data.challenges.filter(c => c.status === 'waiting').length;
       document.getElementById('statWaiting').innerText = waiting;
 
-      // Render challenges
       const cList = document.getElementById('challengeList');
       if (!data.challenges.length) {
         cList.innerHTML = '<p style="font-size:13px; color:#78716c;">Abhi koi challenge nahi hai.</p>';
@@ -266,10 +284,9 @@
         }).join('');
       }
 
-      // Render users
       const tbody = document.getElementById('usersTableBody');
       if (!data.users.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#78716c;">Abhi koi real user nahi hai.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#78716c;">Abhi koi real user nahi hai.</td></tr>';
       } else {
         tbody.innerHTML = data.users.map(u => `
           <tr>
@@ -277,9 +294,27 @@
             <td>@${u.username}</td>
             <td>${u.phone || '-'}</td>
             <td>${u.city || '-'}</td>
+            <td>${u.state || '-'}</td>
             <td>${u.matchValue || '-'}</td>
           </tr>
         `).join('');
+      }
+    }
+
+    async function updateLogo() {
+      const logoUrl = document.getElementById('newLogoInput').value.trim();
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'setLogo', adminPass, logoUrl })
+      });
+      const data = await res.json();
+      if (data.status === 'ok') {
+        previewLogo(logoUrl);
+        document.getElementById('logoMsg').innerText = logoUrl
+          ? 'Website logo update ho gaya!'
+          : 'Default crown logo set ho gaya!';
+      } else {
+        document.getElementById('logoMsg').innerText = data.message || 'Error updating logo';
       }
     }
 
@@ -289,7 +324,6 @@
         document.getElementById('otpMsg').innerText = '6-digit numeric OTP daalo!';
         return;
       }
-      if (!SCRIPT_URL) return;
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'setOtp', adminPass, otp })
@@ -303,7 +337,6 @@
 
     async function addChallenge(e) {
       e.preventDefault();
-      if (!SCRIPT_URL) return;
       const payload = {
         action: 'addChallenge',
         adminPass,
