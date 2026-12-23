@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -42,6 +42,10 @@
       background: linear-gradient(135deg, #ff5500, #e11d48);
       color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
     }
+    .btn-outline {
+      width: auto; padding: 9px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: #fff7ed; color: var(--orange); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
     .btn-sm {
       width: auto; padding: 6px 12px; font-size: 12px; border-radius: 8px;
       background: #fee2e2; color: #b91c1c; border: none; font-weight: 600; cursor: pointer;
@@ -83,12 +87,19 @@
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px; border: 1px solid #f3f4f6; border-radius: 12px; margin-bottom: 8px;
     }
+
+    .logo-upload-box {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      background: #fff7ed; border: 1.5px dashed var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 10px;
+    }
     .logo-preview {
-      width: 64px; height: 64px; border-radius: 16px; object-fit: cover;
-      border: 2px solid var(--border); background: #fff7ed; flex-shrink: 0;
+      width: 68px; height: 68px; border-radius: 16px; object-fit: cover;
+      border: 2px solid var(--border); background: #fff; flex-shrink: 0;
     }
     .hidden { display: none !important; }
-    .msg { font-size: 13px; text-align: center; margin-top: 8px; color: var(--red); font-weight: 500; }
+    .msg { font-size: 13px; text-align: left; margin-top: 8px; color: #15803d; font-weight: 600; }
+    .msg.err { color: var(--red); }
     .row { display: flex; gap: 10px; align-items: center; }
     .row > * { flex: 1; }
   </style>
@@ -104,7 +115,7 @@
         <input type="password" id="adminPassInput" placeholder="Enter Admin Password" required />
         <button class="btn" type="submit">Unlock Panel</button>
       </form>
-      <div class="msg" id="loginMsg"></div>
+      <div class="msg err" id="loginMsg" style="text-align:center;"></div>
     </div>
   </div>
 
@@ -126,18 +137,26 @@
         <div class="stat-box"><div class="num" id="statOtp">------</div><div class="lbl">Current OTP</div></div>
       </div>
 
-      <!-- Website Logo Control -->
+      <!-- Website Logo Direct Upload Control -->
       <div class="panel">
         <h3>🖼️ Website Logo Settings</h3>
         <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
-          GitHub par upload ki gayi image ka direct URL ya relative path (e.g. <b>logo.png</b>) yahan daalo. Khaali rakhoge toh default crown logo dikhega.
+          Apne phone se seedha <b>logo image choose/upload</b> karo — image auto-resize hokar website par live lag jayegi.
         </p>
-        <div class="row" style="margin-bottom:8px;">
+
+        <div class="logo-upload-box">
           <img id="logoPreviewImg" class="logo-preview hidden" src="" alt="Logo Preview" />
-          <input type="text" id="newLogoInput" placeholder="e.g. logo.png ya https://.../logo.png" style="margin-bottom:0;" oninput="previewLogo(this.value)" />
-          <button class="btn" style="max-width:160px;" onclick="updateLogo()">Save Logo</button>
+          <div style="flex:1; min-width:180px;">
+            <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoFile(event)" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-outline" onclick="document.getElementById('logoFileInput').click()">📁 Choose Image</button>
+              <button type="button" class="btn" style="width:auto; padding:9px 18px;" onclick="updateLogo()">Save Logo</button>
+              <button type="button" class="btn-sm" onclick="resetLogo()">Reset Default</button>
+            </div>
+            <p id="logoFileName" style="font-size:11px; color:var(--muted); margin-top:6px;">No new file selected</p>
+          </div>
         </div>
-        <div class="msg" id="logoMsg" style="text-align:left; color:#15803d;"></div>
+        <div class="msg" id="logoMsg"></div>
       </div>
 
       <!-- OTP Control -->
@@ -147,7 +166,7 @@
           <input type="text" id="newOtpInput" maxlength="6" placeholder="Enter 6-digit OTP (e.g. 777777)" style="margin-bottom:0;" />
           <button class="btn" style="max-width:160px;" onclick="updateOtp()">Update OTP</button>
         </div>
-        <div class="msg" id="otpMsg" style="text-align:left; color:#15803d;"></div>
+        <div class="msg" id="otpMsg"></div>
       </div>
 
       <!-- Add Daily Challenge (24h Queue) -->
@@ -167,7 +186,7 @@
           </select>
           <button class="btn" type="submit">+ Publish / Queue Challenge</button>
         </form>
-        <div class="msg" id="chMsg" style="text-align:left; color:#15803d;"></div>
+        <div class="msg" id="chMsg"></div>
 
         <h4 style="font-size:14px; margin:16px 0 10px;">Active & Waiting Challenges</h4>
         <div id="challengeList"></div>
@@ -199,6 +218,7 @@
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZ4A1VG0hVxe7uglAtc8li0RSAZ3UUpRRP1iJdoXj5ZA7BL2I2zHPdLuy_a2bLj9zw/exec';
 
     let adminPass = sessionStorage.getItem('tsc_admin_pass') || '';
+    let selectedLogoDataUrl = '';
 
     function previewLogo(url) {
       const img = document.getElementById('logoPreviewImg');
@@ -209,6 +229,38 @@
       } else {
         img.classList.add('hidden');
       }
+    }
+
+    // Compress uploaded image to small base64 Data URL so Google Sheet saves it easily
+    function handleLogoFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('logoFileName').innerText = 'Selected: ' + file.name;
+      const msg = document.getElementById('logoMsg');
+      msg.classList.remove('err');
+      msg.innerText = 'Compressing image...';
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const MAX = 160; // clean crisp logo size, fits well under Google Sheet 50k cell limit
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; } }
+          else { if (h > MAX) { w = Math.round(w * MAX / h); h = MAX; } }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          selectedLogoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          previewLogo(selectedLogoDataUrl);
+          msg.innerText = 'Image ready! Ab "Save Logo" button dabao.';
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     async function loginAdmin(e) {
@@ -253,9 +305,8 @@
       document.getElementById('statOtp').innerText = data.otp;
       document.getElementById('newOtpInput').value = data.otp;
 
-      const logoUrl = data.logoUrl || '';
-      document.getElementById('newLogoInput').value = logoUrl;
-      previewLogo(logoUrl);
+      selectedLogoDataUrl = data.logoUrl || '';
+      previewLogo(selectedLogoDataUrl);
 
       const waiting = data.challenges.filter(c => c.status === 'waiting').length;
       document.getElementById('statWaiting').innerText = waiting;
@@ -302,35 +353,46 @@
     }
 
     async function updateLogo() {
-      const logoUrl = document.getElementById('newLogoInput').value.trim();
+      const msg = document.getElementById('logoMsg');
+      msg.classList.remove('err');
+      msg.innerText = 'Saving logo...';
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
-        body: JSON.stringify({ action: 'setLogo', adminPass, logoUrl })
+        body: JSON.stringify({ action: 'setLogo', adminPass, logoUrl: selectedLogoDataUrl })
       });
       const data = await res.json();
       if (data.status === 'ok') {
-        previewLogo(logoUrl);
-        document.getElementById('logoMsg').innerText = logoUrl
-          ? 'Website logo update ho gaya!'
-          : 'Default crown logo set ho gaya!';
+        msg.innerText = selectedLogoDataUrl ? 'Logo save ho gaya! Website refresh karke check karo.' : 'Default crown logo set ho gaya!';
       } else {
-        document.getElementById('logoMsg').innerText = data.message || 'Error updating logo';
+        msg.classList.add('err');
+        msg.innerText = (data.message || 'Error updating logo') + ' (Apps Script mein code-v2.js deploy karo!)';
       }
+    }
+
+    async function resetLogo() {
+      selectedLogoDataUrl = '';
+      document.getElementById('logoFileInput').value = '';
+      document.getElementById('logoFileName').innerText = 'Default crown logo selected';
+      previewLogo('');
+      await updateLogo();
     }
 
     async function updateOtp() {
       const otp = document.getElementById('newOtpInput').value.trim();
+      const msg = document.getElementById('otpMsg');
       if (!/^\d{6}$/.test(otp)) {
-        document.getElementById('otpMsg').innerText = '6-digit numeric OTP daalo!';
+        msg.classList.add('err');
+        msg.innerText = '6-digit numeric OTP daalo!';
         return;
       }
+      msg.classList.remove('err');
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'setOtp', adminPass, otp })
       });
       const data = await res.json();
       if (data.status === 'ok') {
-        document.getElementById('otpMsg').innerText = 'OTP update ho gaya: ' + otp;
+        msg.innerText = 'OTP update ho gaya: ' + otp;
         document.getElementById('statOtp').innerText = otp;
       }
     }
