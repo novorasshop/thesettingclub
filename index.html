@@ -1388,11 +1388,28 @@
       const text = inp.value.trim();
       if (!text) return;
       inp.value = '';
-      await fetch(SCRIPT_URL, {
+
+      // 1. Instant Optimistic UI — show message immediately before backend responds
+      const tempMsg = {
+        id: 'temp_' + Date.now(),
+        room: activeChatRoom,
+        type: activeChatType,
+        sender: currentUser.username,
+        text: text,
+        timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+      };
+      db.messages.push(tempMsg);
+      renderActiveRoomMessages();
+
+      // 2. Save to Google Sheet in the background (no UI blocking)
+      fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'sendMessage', room: activeChatRoom, type: activeChatType, sender: currentUser.username, text })
+      }).then(res => res.json()).then(data => {
+        if (data && data.id) tempMsg.id = data.id;
+      }).catch(() => {
+        showToast('Message sync failed, retry on refresh', 'fa-triangle-exclamation');
       });
-      syncAllData();
     }
 
     function renderProfile() {
