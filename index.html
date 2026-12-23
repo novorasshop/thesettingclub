@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Setting Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --orange: #ff5500;
+      --red: #e11d48;
+      --gold: #f59e0b;
+      --grad: linear-gradient(135deg, #ff5500 0%, #e11d48 100%);
+      --bg: #fff7ed;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #78716c;
+      --border: #fed7aa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #1c1917; color: var(--text); min-height: 100vh; display: flex; justify-content: center; }
+
+    .phone-shell {
+      width: 100%; max-width: 440px; min-height: 100vh;
+      background: #ffffff; position: relative; overflow-x: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: 0 0 50px rgba(0,0,0,0.45);
+    }
+
+    /* === Auth & Wave Header === */
+    .wave-header {
+      background: var(--grad); color: #fff; padding: 38px 24px 48px;
+      text-align: center; position: relative;
+      border-bottom-left-radius: 36px; border-bottom-right-radius: 36px;
+    }
+    .logo-wrap {
+      width: 78px; height: 78px; margin: 0 auto 12px;
+      background: #ff5500; border-radius: 22px; padding: 8px;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.22);
+      cursor: pointer; user-select: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wave-header h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.4px; }
+    .wave-header p { font-size: 13px; opacity: 0.92; margin-top: 2px; }
+
+    .auth-body { padding: 24px 20px; flex: 1; }
+    .tabs { display: flex; background: #f5f5f4; border-radius: 12px; padding: 4px; margin-bottom: 18px; }
+    .tab-btn {
+      flex: 1; border: none; background: transparent; padding: 10px;
+      border-radius: 9px; font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer;
+    }
+    .tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+    input, textarea, select {
+      width: 100%; padding: 12px 14px; border: 1.5px solid #e7e5e4;
+      border-radius: 13px; font-size: 14px; outline: none; margin-bottom: 12px;
+      background: #fafaf9;
+    }
+    input:focus, textarea:focus { border-color: var(--orange); background: #fff; }
+
+    .btn-primary {
+      width: 100%; padding: 13px; border: none; border-radius: 14px;
+      background: var(--grad); color: #fff; font-weight: 700; font-size: 15px;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(225,29,72,0.28);
+      transition: transform 0.12s;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .msg { font-size: 13px; text-align: center; margin-top: 10px; color: var(--red); font-weight: 500; min-height: 18px; }
+
+    /* === OTP Animation Screen === */
+    .otp-boxes { display: flex; justify-content: center; gap: 8px; margin: 22px 0; }
+    .otp-box {
+      width: 46px; height: 54px; text-align: center; font-size: 22px; font-weight: 700;
+      border: 2px solid #e7e5e4; border-radius: 14px; margin: 0; background: #fff;
+      transition: all 0.2s;
+    }
+    .otp-box:focus { border-color: var(--orange); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(255,85,0,0.18); }
+    .shake { animation: shake 0.4s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    /* === Main App === */
+    .app-topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
+      border-bottom: 1px solid #f5f5f4; padding: 11px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .top-brand { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+    .top-brand .mini-logo {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--orange);
+      display: flex; align-items: center; justify-content: center; padding: 4px;
+    }
+    .top-brand span { font-size: 17px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .refresh-btn { background: #fff7ed; border: 1px solid var(--border); color: var(--orange); padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .screen { display: none; flex: 1; padding: 14px 16px 90px; overflow-y: auto; }
+    .screen.active { display: block; }
+
+    /* Cards & Feed */
+    .card {
+      background: #fff; border: 1px solid #f3f4f6; border-radius: 18px;
+      padding: 14px; margin-bottom: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.03);
+    }
+    .post-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .user-row { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--grad);
+      color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .post-body { background: #fff7ed; border: 1px solid var(--border); padding: 12px; border-radius: 14px; font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 12px; }
+
+    /* Status Grid */
+    .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    .status-card {
+      height: 150px; border-radius: 18px; padding: 14px; color: #fff;
+      display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+
+    /* Matches Tab */
+    .challenge-banner {
+      background: var(--grad); color: #fff; border-radius: 20px; padding: 18px;
+      margin-bottom: 14px; box-shadow: 0 10px 24px rgba(225,29,72,0.22);
+    }
+    .challenge-banner .pill {
+      display: inline-block; background: rgba(255,255,255,0.22); padding: 3px 10px;
+      border-radius: 99px; font-size: 11px; font-weight: 700; margin-bottom: 8px;
+    }
+    .match-card {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 8px; background: #fff;
+    }
+    .btn-sm {
+      background: var(--grad); color: #fff; border: none; padding: 7px 12px;
+      border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-outline {
+      background: #fff; color: var(--red); border: 1px solid #fecdd3;
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Chat */
+    .chat-list-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px;
+      border-bottom: 1px solid #f5f5f4; cursor: pointer;
+    }
+    .chat-box { display: flex; flex-direction: column; height: calc(100vh - 200px); }
+    .chat-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+    .bubble { max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 13px; line-height: 1.4; }
+    .bubble.me { align-self: flex-end; background: var(--grad); color: #fff; border-bottom-right-radius: 4px; }
+    .bubble.them { align-self: flex-start; background: #f5f5f4; color: var(--text); border-bottom-left-radius: 4px; }
+    .chat-input-row { display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid #f5f5f4; }
+    .chat-input-row input { margin: 0; }
+
+    /* Profile */
+    .profile-hero {
+      background: var(--grad); color: #fff; border-radius: 22px; padding: 22px 16px;
+      text-align: center; margin-bottom: 14px;
+    }
+    .profile-avatar-lg {
+      width: 78px; height: 78px; border-radius: 50%; background: #fff; color: var(--orange);
+      font-size: 32px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 10px; border: 4px solid rgba(255,255,255,0.4);
+    }
+
+    /* Bottom 5-Tab Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 440px;
+      background: #fff; border-top: 1px solid #f3f4f6;
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 8px 4px 10px; z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; flex: 1;
+    }
+    .nav-btn .ico { font-size: 20px; }
+    .nav-btn.active { color: var(--orange); }
+    .nav-btn.center-match .ico {
+      width: 42px; height: 42px; border-radius: 50%; background: var(--grad); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      margin-top: -18px; box-shadow: 0 6px 16px rgba(225,29,72,0.35);
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-card { background: #fff; border-radius: 22px; padding: 22px; width: 100%; max-width: 360px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="phone-shell">
+
+  <!-- ============ AUTH VIEW ============ -->
+  <div id="authView">
+    <div class="wave-header">
+      <div class="logo-wrap" onclick="logoTap()" title="The Setting Club">
+        <svg viewBox="0 0 100 100" width="60" height="60" xmlns="http://www.w3.org/2000/svg">
+          <path d="M50 10 L58 24 L74 16 L68 32 L32 32 L26 16 L42 24 Z" fill="#facc15"/>
+          <path d="M50 86 C20 66 10 48 16 34 C22 22 40 24 50 38 C60 24 78 22 84 34 C90 48 80 66 50 86 Z" fill="#ffffff" stroke="#e11d48" stroke-width="3"/>
+          <path d="M36 52 Q50 40 64 52" fill="none" stroke="#ff5500" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="50" cy="54" r="5" fill="#e11d48"/>
+        </svg>
+      </div>
+      <h1>The Setting Club</h1>
+      <p>2027 mein single mat rehna!</p>
+    </div>
+
+    <div class="auth-body">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
+        <button class="tab-btn" id="tabSignBtn" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <form id="loginForm" onsubmit="doLogin(event)">
+        <input type="text" id="loginUser" placeholder="Username" required />
+        <input type="password" id="loginPass" placeholder="Password" required />
+        <button type="submit" class="btn-primary">Continue</button>
+      </form>
+
+      <form id="signupForm" class="hidden" onsubmit="doSignup(event)">
+        <input type="text" id="signName" placeholder="Full Name" required />
+        <input type="text" id="signUser" placeholder="Username (unique)" required />
+        <input type="tel" id="signPhone" placeholder="Phone Number" required />
+        <input type="text" id="signCity" placeholder="Your City" required />
+        <input type="password" id="signPass" placeholder="Create Password" required />
+        <button type="submit" class="btn-primary">Create Account</button>
+      </form>
+
+      <div class="msg" id="authMsg"></div>
+    </div>
+  </div>
+
+  <!-- ============ OTP VIEW ============ -->
+  <div id="otpView" class="hidden">
+    <div class="wave-header">
+      <h1>Verify OTP</h1>
+      <p>6-digit verification code daalo</p>
+    </div>
+    <div class="auth-body" style="text-align:center;">
+      <div class="otp-boxes" id="otpBoxesWrap">
+        <input class="otp-box" maxlength="1" inputmode="numeric" />
+        <input class="otp-box" maxlength="1" inputmode="numeric" />
+        <input class="otp-box" maxlength="1" inputmode="numeric" />
+        <input class="otp-box" maxlength="1" inputmode="numeric" />
+        <input class="otp-box" maxlength="1" inputmode="numeric" />
+        <input class="otp-box" maxlength="1" inputmode="numeric" />
+      </div>
+      <button class="btn-primary" onclick="verifyOtp()">Verify & Enter Club</button>
+      <div class="msg" id="otpMsg"></div>
+    </div>
+  </div>
+
+  <!-- ============ MAIN APP ============ -->
+  <div id="mainApp" class="hidden" style="display:flex; flex-direction:column; min-height:100vh;">
+    <div class="app-topbar">
+      <div class="top-brand" onclick="logoTap()">
+        <div class="mini-logo">
+          <svg viewBox="0 0 100 100" width="24" height="24"><path d="M50 10 L58 24 L74 16 L68 32 L32 32 L26 16 L42 24 Z" fill="#facc15"/><path d="M50 86 C20 66 10 48 16 34 C22 22 40 24 50 38 C60 24 78 22 84 34 C90 48 80 66 50 86 Z" fill="#fff"/></svg>
+        </div>
+        <span>The Setting Club</span>
+      </div>
+      <button class="refresh-btn" onclick="syncData()">↻ Refresh</button>
+    </div>
+
+    <!-- 1. FEED SCREEN -->
+    <div class="screen active" id="screen-feed">
+      <div class="card">
+        <textarea id="newPostInput" rows="2" placeholder="Kuch share karo..."></textarea>
+        <button class="btn-primary" style="padding:9px; font-size:13px;" onclick="publishPost()">Post</button>
+      </div>
+      <div id="feedList"><div class="empty">Loading posts...</div></div>
+    </div>
+
+    <!-- 2. STATUS SCREEN (24h) -->
+    <div class="screen" id="screen-status">
+      <div class="card">
+        <input type="text" id="newStatusInput" placeholder="24-hour status likho..." />
+        <button class="btn-primary" style="padding:9px; font-size:13px;" onclick="publishStatus()">Add Status</button>
+      </div>
+      <div class="status-grid" id="statusList"></div>
+    </div>
+
+    <!-- 3. MATCHES SCREEN (CENTER TAB) -->
+    <div class="screen" id="screen-matches">
+      <div id="activeChallengeBox"></div>
+      <h4 style="font-size:14px; margin:12px 0 8px;">Matched Users</h4>
+      <div id="matchedUsersList"></div>
+
+      <h4 style="font-size:14px; margin:16px 0 8px;">Incoming Chat Requests</h4>
+      <div id="incomingRequestsList"></div>
+    </div>
+
+    <!-- 4. CLUB CHAT SCREEN -->
+    <div class="screen" id="screen-chat">
+      <div id="chatInboxView">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="setChatFilter('all', this)">All</button>
+          <button class="tab-btn" onclick="setChatFilter('group', this)">Groups</button>
+          <button class="tab-btn" onclick="setChatFilter('dm', this)">Single DM</button>
+        </div>
+        <div id="chatRoomsList"></div>
+      </div>
+
+      <div id="chatRoomView" class="hidden">
+        <div style="display:flex; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid #f5f5f4;">
+          <button class="refresh-btn" onclick="closeChatRoom()">← Back</button>
+          <strong id="chatRoomTitle" style="font-size:15px;"></strong>
+        </div>
+        <div class="chat-box">
+          <div class="chat-msgs" id="chatMsgsList"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chatMsgInput" placeholder="Message likho..." />
+            <button class="btn-sm" onclick="sendChatMsg()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. PROFILE SCREEN -->
+    <div class="screen" id="screen-profile">
+      <div class="profile-hero">
+        <div class="profile-avatar-lg" id="profAvatar">U</div>
+        <h2 id="profName">User</h2>
+        <p id="profHandle" style="font-size:13px; opacity:0.9;">@user</p>
+      </div>
+      <div class="card">
+        <label style="font-size:12px; color:var(--muted);">Full Name</label>
+        <input type="text" id="editName" />
+        <label style="font-size:12px; color:var(--muted);">City</label>
+        <input type="text" id="editCity" />
+        <label style="font-size:12px; color:var(--muted);">Bio</label>
+        <input type="text" id="editBio" />
+        <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
+        <button class="btn-outline" style="width:100%; margin-top:10px;" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
+
+    <!-- 5-TAB BOTTOM NAV -->
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="openTab('feed', this)"><span class="ico">🏠</span>Feed</button>
+      <button class="nav-btn" onclick="openTab('status', this)"><span class="ico">⭕</span>Status</button>
+      <button class="nav-btn center-match" onclick="openTab('matches', this)"><span class="ico">❤️</span>Matches</button>
+      <button class="nav-btn" onclick="openTab('chat', this)"><span class="ico">💬</span>Chat</button>
+      <button class="nav-btn" onclick="openTab('profile', this)"><span class="ico">👤</span>Profile</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Status Viewer Modal -->
+<div class="modal-bg hidden" id="statusModal" onclick="this.classList.add('hidden')">
+  <div class="modal-card" id="statusModalBody" style="color:#fff; text-align:center; padding:42px 24px;"></div>
+</div>
+
+<script>
+  // =====================================================
+  // APNA GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KARO:
+  // =====================================================
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZ4A1VG0hVxe7uglAtc8li0RSAZ3UUpRRP1iJdoXj5ZA7BL2I2zHPdLuy_a2bLj9zw/exec';
+
+  let currentUser = JSON.parse(localStorage.getItem('tsc_real_user') || 'null');
+  let pendingUser = null;
+  let db = { posts: [], statuses: [], messages: [], requests: [], users: [], activeChallenge: null };
+  let activeChatRoom = null;
+  let activeChatType = 'group';
+  let chatFilter = 'all';
+
+  // 5-tap logo → Admin Password Prompt → admin.html
+  let logoClicks = 0;
+  let logoTimer = null;
+  function logoTap() {
+    logoClicks++;
+    clearTimeout(logoTimer);
+    logoTimer = setTimeout(() => { logoClicks = 0; }, 1500);
+    if (logoClicks >= 5) {
+      logoClicks = 0;
+      const pwd = prompt('Enter Admin Password:');
+      if (pwd === 'thesettingclub@2027') {
+        sessionStorage.setItem('tsc_admin_pass', pwd);
+        window.location.href = 'admin.html';
+      } else if (pwd !== null) {
+        alert('Galat password!');
+      }
+    }
+  }
+
+  function switchAuthTab(t) {
+    document.getElementById('tabLoginBtn').classList.toggle('active', t === 'login');
+    document.getElementById('tabSignBtn').classList.toggle('active', t === 'signup');
+    document.getElementById('loginForm').classList.toggle('hidden', t !== 'login');
+    document.getElementById('signupForm').classList.toggle('hidden', t !== 'signup');
+    document.getElementById('authMsg').innerText = '';
+  }
+
+  async function doLogin(e) {
+    e.preventDefault();
+    const msg = document.getElementById('authMsg');
+    if (!SCRIPT_URL) { msg.innerText = 'SCRIPT_URL configure karo pehle!'; return; }
+    msg.innerText = 'Checking...';
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'login',
+        username: document.getElementById('loginUser').value.trim(),
+        password: document.getElementById('loginPass').value
+      })
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      pendingUser = data.user;
+      showOtp();
+    } else {
+      msg.innerText = data.message || 'Login failed';
+    }
+  }
+
+  async function doSignup(e) {
+    e.preventDefault();
+    const msg = document.getElementById('authMsg');
+    if (!SCRIPT_URL) { msg.innerText = 'SCRIPT_URL configure karo pehle!'; return; }
+    msg.innerText = 'Creating account...';
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'signup',
+        name: document.getElementById('signName').value.trim(),
+        username: document.getElementById('signUser').value.trim(),
+        phone: document.getElementById('signPhone').value.trim(),
+        city: document.getElementById('signCity').value.trim(),
+        password: document.getElementById('signPass').value
+      })
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      pendingUser = data.user;
+      showOtp();
+    } else {
+      msg.innerText = data.message || 'Signup failed';
+    }
+  }
+
+  function showOtp() {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('otpView').classList.remove('hidden');
+    const boxes = document.querySelectorAll('.otp-box');
+    boxes.forEach((b, i) => {
+      b.value = '';
+      b.oninput = () => { if (b.value && boxes[i + 1]) boxes[i + 1].focus(); };
+    });
+    boxes[0].focus();
+  }
+
+  async function verifyOtp() {
+    const boxes = document.querySelectorAll('.otp-box');
+    const otp = Array.from(boxes).map(b => b.value).join('');
+    const msg = document.getElementById('otpMsg');
+    if (otp.length !== 6) { msg.innerText = '6 digit OTP daalo'; return; }
+
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'verifyOtp', otp })
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      currentUser = pendingUser;
+      localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
+      enterMainApp();
+    } else {
+      msg.innerText = 'Galat OTP!';
+      const wrap = document.getElementById('otpBoxesWrap');
+      wrap.classList.remove('shake');
+      void wrap.offsetWidth;
+      wrap.classList.add('shake');
+    }
+  }
+
+  function enterMainApp() {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('otpView').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    fillProfile();
+    syncData();
+  }
+
+  function openTab(name, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  async function syncData() {
+    if (!SCRIPT_URL) return;
+    const res = await fetch(SCRIPT_URL + '?action=getAll');
+    const data = await res.json();
+    if (data.status === 'ok') {
+      db = data;
+      renderFeed();
+      renderStatuses();
+      renderMatches();
+      renderChatInbox();
+      if (activeChatRoom) renderChatMessages();
+    }
+  }
+
+  // FEED
+  function renderFeed() {
+    const el = document.getElementById('feedList');
+    if (!db.posts.length) { el.innerHTML = '<div class="empty">Abhi koi post nahi hai. Pehla post karo!</div>'; return; }
+    el.innerHTML = db.posts.map(p => `
+      <div class="card">
+        <div class="post-head">
+          <div class="user-row">
+            <div class="avatar">${(p.username || 'U')[0].toUpperCase()}</div>
+            <div><div style="font-weight:700; font-size:14px;">@${p.username}</div><div style="font-size:11px; color:var(--muted);">${p.city || ''} • ${p.timestamp || ''}</div></div>
+          </div>
+          ${p.username !== currentUser.username ? `<button class="btn-outline" onclick="sendChatRequest('${p.username}')">DM</button>` : ''}
+        </div>
+        <div class="post-body">${p.content}</div>
+        <button class="refresh-btn" onclick="likePost('${p.id}')">❤️ ${p.likes || 0}</button>
+      </div>
+    `).join('');
+  }
+
+  async function publishPost() {
+    const content = document.getElementById('newPostInput').value.trim();
+    if (!content) return;
+    document.getElementById('newPostInput').value = '';
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'addPost', username: currentUser.username, city: currentUser.city, content })
+    });
+    syncData();
+  }
+
+  async function likePost(id) {
+    await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'likePost', id }) });
+    syncData();
+  }
+
+  // STATUS (24h)
+  function renderStatuses() {
+    const el = document.getElementById('statusList');
+    if (!db.statuses.length) { el.innerHTML = '<div class="empty" style="grid-column:1/-1;">Abhi koi active status nahi hai.</div>'; return; }
+    el.innerHTML = db.statuses.map(s => `
+      <div class="status-card" style="background:${s.bg};" onclick="viewStatus('${s.username}', '${s.text.replace(/'/g, '')}', '${s.bg}')">
+        <span>@${s.username}</span>
+        <div>${s.text}</div>
+      </div>
+    `).join('');
+  }
+
+  async function publishStatus() {
+    const text = document.getElementById('newStatusInput').value.trim();
+    if (!text) return;
+    document.getElementById('newStatusInput').value = '';
+    const colors = ['linear-gradient(135deg,#ff5500,#e11d48)', 'linear-gradient(135deg,#f59e0b,#ef4444)', 'linear-gradient(135deg,#ec4899,#8b5cf6)'];
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'addStatus', username: currentUser.username, text, bg: colors[Math.floor(Math.random() * colors.length)] })
+    });
+    syncData();
+  }
+
+  function viewStatus(user, text, bg) {
+    const body = document.getElementById('statusModalBody');
+    body.style.background = bg;
+    body.innerHTML = `<div style="font-size:13px; opacity:0.85; margin-bottom:10px;">@${user}</div><div style="font-size:18px; font-weight:700;">${text}</div>`;
+    document.getElementById('statusModal').classList.remove('hidden');
+  }
+
+  // MATCHES & OWNER CHALLENGE
+  function renderMatches() {
+    const chBox = document.getElementById('activeChallengeBox');
+    const ch = db.activeChallenge;
+    if (!ch) {
+      chBox.innerHTML = '<div class="card empty">Abhi koi active Daily Challenge nahi hai.</div>';
+    } else {
+      const hrs = ch.expiresAt ? Math.max(0, Math.round((Number(ch.expiresAt) - Date.now()) / 3600000)) : 24;
+      chBox.innerHTML = `
+        <div class="challenge-banner">
+          <span class="pill">LIVE • ${hrs}h left</span>
+          <h3 style="font-size:17px;">${ch.title}</h3>
+          <p style="font-size:13px; opacity:0.95; margin:4px 0 12px;">${ch.prompt}</p>
+          <input id="myMatchAns" value="${currentUser.matchValue || ''}" placeholder="Apna answer likho..." style="background:#fff; color:#111; border:none; margin-bottom:8px;" />
+          <button class="btn-primary" style="background:#1c1917;" onclick="saveMatchAnswer()">Save & Find Matches</button>
+        </div>
+      `;
+    }
+
+    // Filter matching users
+    const myAns = (currentUser.matchValue || '').trim().toLowerCase();
+    const matched = myAns
+      ? db.users.filter(u => u.username !== currentUser.username && String(u.matchValue || '').trim().toLowerCase() === myAns)
+      : [];
+
+    const mList = document.getElementById('matchedUsersList');
+    if (!myAns) {
+      mList.innerHTML = '<div class="empty">Upar challenge ka answer daalo aur matches dekho!</div>';
+    } else if (!matched.length) {
+      mList.innerHTML = '<div class="empty">Abhi tak kisi ka answer match nahi hua.</div>';
+    } else {
+      mList.innerHTML = matched.map(u => `
+        <div class="match-card">
+          <div><b>${u.name}</b> <span style="font-size:12px; color:var(--muted);">@${u.username}</span><div style="font-size:11px; color:var(--muted);">${u.city}</div></div>
+          <button class="btn-sm" onclick="sendChatRequest('${u.username}')">Request Chat</button>
+        </div>
+      `).join('');
+    }
+
+    // Incoming requests
+    const reqs = db.requests.filter(r => r.toUser === currentUser.username && r.status === 'pending');
+    const rList = document.getElementById('incomingRequestsList');
+    if (!reqs.length) {
+      rList.innerHTML = '<div class="empty">Koi pending request nahi hai.</div>';
+    } else {
+      rList.innerHTML = reqs.map(r => `
+        <div class="match-card">
+          <div><b>@${r.fromUser}</b> chat karna chahta hai</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm" onclick="respondReq('${r.id}', 'accepted')">Accept</button>
+            <button class="btn-outline" onclick="respondReq('${r.id}', 'declined')">Reject</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  async function saveMatchAnswer() {
+    const val = document.getElementById('myMatchAns').value.trim();
+    currentUser.matchValue = val;
+    localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'updateUser', username: currentUser.username, matchValue: val })
+    });
+    syncData();
+  }
+
+  async function sendChatRequest(toUser) {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'sendRequest', fromUser: currentUser.username, toUser })
+    });
+    alert('Chat request bhej di @' + toUser + ' ko!');
+    syncData();
+  }
+
+  async function respondReq(id, status) {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'respondRequest', id, status })
+    });
+    syncData();
+  }
+
+  // CHAT
+  function setChatFilter(f, btn) {
+    chatFilter = f;
+    btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderChatInbox();
+  }
+
+  function renderChatInbox() {
+    const rooms = [];
+    if (chatFilter === 'all' || chatFilter === 'group') {
+      rooms.push({ id: 'common_club', title: 'The Setting Club Common', type: 'group' });
+    }
+    if (chatFilter === 'all' || chatFilter === 'dm') {
+      const accepted = db.requests.filter(r => r.status === 'accepted' && (r.fromUser === currentUser.username || r.toUser === currentUser.username));
+      accepted.forEach(r => {
+        const other = r.fromUser === currentUser.username ? r.toUser : r.fromUser;
+        const roomId = [currentUser.username, other].sort().join('__');
+        if (!rooms.some(x => x.id === roomId)) {
+          rooms.push({ id: roomId, title: '@' + other, type: 'dm' });
+        }
+      });
+    }
+    const el = document.getElementById('chatRoomsList');
+    if (!rooms.length) { el.innerHTML = '<div class="empty">Abhi koi accepted DM nahi hai.</div>'; return; }
+    el.innerHTML = rooms.map(r => `
+      <div class="chat-list-item" onclick="openChatRoom('${r.id}', '${r.title}', '${r.type}')">
+        <div class="avatar">${r.type === 'group' ? '👑' : r.title[1].toUpperCase()}</div>
+        <div><div style="font-weight:700; font-size:14px;">${r.title}</div><div style="font-size:11px; color:var(--muted);">${r.type === 'group' ? 'Common Group' : 'Private DM'}</div></div>
+      </div>
+    `).join('');
+  }
+
+  function openChatRoom(id, title, type) {
+    activeChatRoom = id;
+    activeChatType = type;
+    document.getElementById('chatRoomTitle').innerText = title;
+    document.getElementById('chatInboxView').classList.add('hidden');
+    document.getElementById('chatRoomView').classList.remove('hidden');
+    renderChatMessages();
+  }
+
+  function closeChatRoom() {
+    activeChatRoom = null;
+    document.getElementById('chatRoomView').classList.add('hidden');
+    document.getElementById('chatInboxView').classList.remove('hidden');
+  }
+
+  function renderChatMessages() {
+    const msgs = db.messages.filter(m => m.room === activeChatRoom);
+    const el = document.getElementById('chatMsgsList');
+    if (!msgs.length) { el.innerHTML = '<div class="empty">Start conversation!</div>'; return; }
+    el.innerHTML = msgs.map(m => `
+      <div class="bubble ${m.sender === currentUser.username ? 'me' : 'them'}">
+        ${m.sender !== currentUser.username ? `<div style="font-size:10px; font-weight:700; opacity:0.75;">@${m.sender}</div>` : ''}
+        <div>${m.text}</div>
+        <div style="font-size:9px; opacity:0.7; text-align:right; margin-top:2px;">${m.timestamp || ''}</div>
+      </div>
+    `).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+
+  async function sendChatMsg() {
+    const inp = document.getElementById('chatMsgInput');
+    const text = inp.value.trim();
+    if (!text || !activeChatRoom) return;
+    inp.value = '';
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'sendMessage', room: activeChatRoom, type: activeChatType, sender: currentUser.username, text })
+    });
+    syncData();
+  }
+
+  // PROFILE
+  function fillProfile() {
+    document.getElementById('profAvatar').innerText = (currentUser.name || currentUser.username || 'U')[0].toUpperCase();
+    document.getElementById('profName').innerText = currentUser.name || currentUser.username;
+    document.getElementById('profHandle').innerText = '@' + currentUser.username + ' • ' + (currentUser.city || '');
+    document.getElementById('editName').value = currentUser.name || '';
+    document.getElementById('editCity').value = currentUser.city || '';
+    document.getElementById('editBio').value = currentUser.bio || '';
+  }
+
+  async function saveProfile() {
+    currentUser.name = document.getElementById('editName').value.trim();
+    currentUser.city = document.getElementById('editCity').value.trim();
+    currentUser.bio = document.getElementById('editBio').value.trim();
+    localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
+    fillProfile();
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'updateUser', username: currentUser.username, name: currentUser.name, city: currentUser.city, bio: currentUser.bio })
+    });
+    alert('Profile saved!');
+  }
+
+  function logoutUser() {
+    localStorage.removeItem('tsc_real_user');
+    location.reload();
+  }
+
+  if (currentUser) enterMainApp();
+</script>
+</body>
+</html>

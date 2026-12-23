@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — The Setting Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --orange: #ff5500;
+      --red: #e11d48;
+      --gold: #f59e0b;
+      --bg: #fff7ed;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #78716c;
+      --border: #fed7aa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .login-box {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #ff5500, #e11d48);
+      padding: 20px;
+    }
+    .card {
+      background: #fff; border-radius: 20px; padding: 26px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.18); width: 100%; max-width: 400px;
+    }
+    .card h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; text-align: center; }
+    .card p { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 18px; }
+
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border: 1.5px solid #e5e7eb;
+      border-radius: 12px; font-size: 14px; outline: none; margin-bottom: 12px;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--orange); }
+
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #ff5500, #e11d48);
+      color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn-sm {
+      width: auto; padding: 6px 12px; font-size: 12px; border-radius: 8px;
+      background: #fee2e2; color: #b91c1c; border: none; font-weight: 600; cursor: pointer;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #ff5500, #e11d48); color: #fff;
+      padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .topbar h1 { font-size: 18px; font-weight: 800; }
+    .topbar button {
+      background: rgba(255,255,255,0.2); border: none; color: #fff;
+      padding: 6px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 18px; display: grid; gap: 18px; }
+    .panel {
+      background: #fff; border-radius: 18px; padding: 18px;
+      border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(255,85,0,0.06);
+    }
+    .panel h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+    .badge { padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-waiting { background: #fef3c7; color: #92400e; }
+    .badge-expired { background: #f3f4f6; color: #6b7280; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .stat-box { background: #fff7ed; border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+    .stat-box .num { font-size: 24px; font-weight: 800; color: var(--orange); }
+    .stat-box .lbl { font-size: 12px; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #f3f4f6; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .challenge-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px; border: 1px solid #f3f4f6; border-radius: 12px; margin-bottom: 8px;
+    }
+    .hidden { display: none !important; }
+    .msg { font-size: 13px; text-align: center; margin-top: 8px; color: var(--red); font-weight: 500; }
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN LOGIN -->
+  <div class="login-box" id="adminLoginView">
+    <div class="card">
+      <h2>👑 Owner Admin Panel</h2>
+      <p>The Setting Club — Control Center</p>
+      <form onsubmit="loginAdmin(event)">
+        <input type="password" id="adminPassInput" placeholder="Enter Admin Password" required />
+        <button class="btn" type="submit">Unlock Panel</button>
+      </form>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="adminDashView" class="hidden">
+    <div class="topbar">
+      <h1>👑 The Setting Club — Admin</h1>
+      <div>
+        <button onclick="loadAdminData()">↻ Refresh</button>
+        <button onclick="logoutAdmin()">Logout</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-box"><div class="num" id="statUsers">0</div><div class="lbl">Real Users</div></div>
+        <div class="stat-box"><div class="num" id="statWaiting">0</div><div class="lbl">Waiting Challenges</div></div>
+        <div class="stat-box"><div class="num" id="statOtp">------</div><div class="lbl">Current OTP</div></div>
+      </div>
+
+      <!-- OTP Control -->
+      <div class="panel">
+        <h3>🔐 OTP Settings</h3>
+        <div class="row">
+          <input type="text" id="newOtpInput" maxlength="6" placeholder="Enter 6-digit OTP (e.g. 777777)" />
+          <button class="btn" style="max-width:180px; margin-bottom:12px;" onclick="updateOtp()">Update OTP</button>
+        </div>
+        <div class="msg" id="otpMsg" style="text-align:left; color:#15803d;"></div>
+      </div>
+
+      <!-- Add Daily Challenge (24h Queue) -->
+      <div class="panel">
+        <h3>🔥 Add Daily Owner Challenge (24h Auto Queue)</h3>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+          Pehla challenge 24 ghante active rahega. Naya dalte hi woh <b>Waiting Queue</b> mein chala jayega aur pehle ke expire hote hi auto-active ho jayega.
+        </p>
+        <form onsubmit="addChallenge(event)">
+          <input type="text" id="chTitle" placeholder="Challenge Title (e.g. First Letter Match)" required />
+          <input type="text" id="chPrompt" placeholder="Prompt (e.g. Apne naam ka first letter daalo)" required />
+          <select id="chType">
+            <option value="letter">Single Letter (A–Z)</option>
+            <option value="city">City Name</option>
+            <option value="month">Birth Month</option>
+            <option value="text">Free Text</option>
+          </select>
+          <button class="btn" type="submit">+ Publish / Queue Challenge</button>
+        </form>
+        <div class="msg" id="chMsg" style="text-align:left; color:#15803d;"></div>
+
+        <h4 style="font-size:14px; margin:16px 0 10px;">Active & Waiting Challenges</h4>
+        <div id="challengeList"></div>
+      </div>
+
+      <!-- Users List -->
+      <div class="panel">
+        <h3>👥 Registered Users</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Phone</th>
+                <th>City</th>
+                <th>Match Answer</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // APNA GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KARO:
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZ4A1VG0hVxe7uglAtc8li0RSAZ3UUpRRP1iJdoXj5ZA7BL2I2zHPdLuy_a2bLj9zw/exec';
+
+    let adminPass = sessionStorage.getItem('tsc_admin_pass') || '';
+
+    async function loginAdmin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('adminPassInput').value.trim();
+      const msg = document.getElementById('loginMsg');
+      if (!SCRIPT_URL) {
+        if (pass === 'thesettingclub@2027') {
+          adminPass = pass;
+          sessionStorage.setItem('tsc_admin_pass', pass);
+          showDash();
+        } else {
+          msg.innerText = 'Galat password!';
+        }
+        return;
+      }
+      msg.innerText = 'Checking...';
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'adminLogin', adminPass: pass })
+      });
+      const data = await res.json();
+      if (data.status === 'ok') {
+        adminPass = pass;
+        sessionStorage.setItem('tsc_admin_pass', pass);
+        showDash();
+      } else {
+        msg.innerText = data.message || 'Galat password!';
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('tsc_admin_pass');
+      location.reload();
+    }
+
+    function showDash() {
+      document.getElementById('adminLoginView').classList.add('hidden');
+      document.getElementById('adminDashView').classList.remove('hidden');
+      loadAdminData();
+    }
+
+    async function loadAdminData() {
+      if (!SCRIPT_URL) {
+        document.getElementById('otpMsg').innerText = 'Note: SCRIPT_URL abhi blank hai. Deploy karke URL add karo.';
+        return;
+      }
+      const res = await fetch(`${SCRIPT_URL}?action=adminData&adminPass=${encodeURIComponent(adminPass)}`);
+      const data = await res.json();
+      if (data.status !== 'ok') {
+        alert(data.message || 'Error loading data');
+        return;
+      }
+
+      document.getElementById('statUsers').innerText = data.users.length;
+      document.getElementById('statOtp').innerText = data.otp;
+      document.getElementById('newOtpInput').value = data.otp;
+
+      const waiting = data.challenges.filter(c => c.status === 'waiting').length;
+      document.getElementById('statWaiting').innerText = waiting;
+
+      // Render challenges
+      const cList = document.getElementById('challengeList');
+      if (!data.challenges.length) {
+        cList.innerHTML = '<p style="font-size:13px; color:#78716c;">Abhi koi challenge nahi hai.</p>';
+      } else {
+        cList.innerHTML = data.challenges.slice().reverse().map(c => {
+          let timeLeft = '';
+          if (c.status === 'active' && c.expiresAt) {
+            const hrs = Math.max(0, Math.round((Number(c.expiresAt) - Date.now()) / 3600000));
+            timeLeft = ` • ~${hrs}h left`;
+          }
+          return `
+            <div class="challenge-item">
+              <div>
+                <div style="font-weight:700; font-size:14px;">${c.title}
+                  <span class="badge badge-${c.status}">${c.status.toUpperCase()}</span>
+                </div>
+                <div style="font-size:12px; color:#78716c;">${c.prompt}${timeLeft}</div>
+              </div>
+              <button class="btn-sm" onclick="deleteChallenge('${c.id}')">Delete</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render users
+      const tbody = document.getElementById('usersTableBody');
+      if (!data.users.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#78716c;">Abhi koi real user nahi hai.</td></tr>';
+      } else {
+        tbody.innerHTML = data.users.map(u => `
+          <tr>
+            <td><b>${u.name || '-'}</b></td>
+            <td>@${u.username}</td>
+            <td>${u.phone || '-'}</td>
+            <td>${u.city || '-'}</td>
+            <td>${u.matchValue || '-'}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    async function updateOtp() {
+      const otp = document.getElementById('newOtpInput').value.trim();
+      if (!/^\d{6}$/.test(otp)) {
+        document.getElementById('otpMsg').innerText = '6-digit numeric OTP daalo!';
+        return;
+      }
+      if (!SCRIPT_URL) return;
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'setOtp', adminPass, otp })
+      });
+      const data = await res.json();
+      if (data.status === 'ok') {
+        document.getElementById('otpMsg').innerText = 'OTP update ho gaya: ' + otp;
+        document.getElementById('statOtp').innerText = otp;
+      }
+    }
+
+    async function addChallenge(e) {
+      e.preventDefault();
+      if (!SCRIPT_URL) return;
+      const payload = {
+        action: 'addChallenge',
+        adminPass,
+        title: document.getElementById('chTitle').value.trim(),
+        prompt: document.getElementById('chPrompt').value.trim(),
+        fieldType: document.getElementById('chType').value
+      };
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (data.status === 'ok') {
+        document.getElementById('chMsg').innerText = data.state === 'active'
+          ? 'Challenge abhi LIVE (24h) ho gaya!'
+          : 'Challenge Waiting Queue mein add ho gaya!';
+        e.target.reset();
+        loadAdminData();
+      }
+    }
+
+    async function deleteChallenge(id) {
+      if (!confirm('Delete this challenge?')) return;
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'deleteChallenge', adminPass, id })
+      });
+      loadAdminData();
+    }
+
+    if (adminPass) showDash();
+  </script>
+</body>
+</html>
