@@ -30,7 +30,7 @@
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     body {
       font-family: 'Inter', sans-serif;
-      background: #1c100a;
+      background: #fffaf5;
       color: #1e293b;
       margin: 0;
       display: flex;
@@ -40,14 +40,24 @@
 
     .app-shell {
       width: 100%;
-      max-width: 440px;
+      max-width: 100%;
       min-height: 100vh;
       background: #fffaf5;
       position: relative;
       overflow-x: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 640px) {
+      body { background: #fff3e6; }
+      .app-shell {
+        max-width: 560px;
+        box-shadow: 0 12px 40px rgba(255, 90, 0, 0.12);
+      }
+      .bottom-nav-fixed {
+        max-width: 560px !important;
+      }
     }
 
     .wave-header {
@@ -258,7 +268,7 @@
           </svg>
         </div>
 
-        <div class="px-6 pt-4 pb-8 flex-1 flex flex-col justify-between bg-white">
+        <div class="px-6 pt-4 pb-8 flex-1 flex flex-col bg-white">
           <form id="authForm" class="space-y-3.5" onsubmit="handleAuthSubmit(event)">
             <div id="signupFields" class="hidden space-y-3.5">
               <div>
@@ -359,7 +369,7 @@
             </button>
           </form>
 
-          <p class="text-center text-xs text-slate-500 mt-6">
+          <p class="text-center text-sm text-slate-600 mt-4">
             <span id="toggleAuthPrompt">New here?</span>
             <button type="button" onclick="toggleAuthMode()" id="toggleAuthBtn" class="font-extrabold text-orange-600 hover:underline ml-1">Sign up</button>
           </p>
@@ -691,7 +701,7 @@
       </main>
 
       <!-- 5-TAB BOTTOM NAVIGATION -->
-      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white/95 backdrop-blur-md border-t border-orange-100 px-2 py-2 flex items-end justify-around z-40">
+      <nav class="bottom-nav-fixed fixed bottom-0 left-1/2 -translate-x-1/2 w-full bg-white/95 backdrop-blur-md border-t border-orange-100 px-2 py-2 flex items-end justify-around z-40">
         <button type="button" onclick="switchAppTab('Feed')" class="nav-btn flex flex-col items-center gap-0.5 w-14 text-orange-600 font-extrabold" data-tab="Feed">
           <i class="fa-solid fa-house text-lg"></i>
           <span class="text-[10px]">Feed</span>
