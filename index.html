@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>The Setting Club 👑 | Connect, Match & Chat</title>
+
+  <!-- Open Graph / WhatsApp / Telegram Link Preview Tags -->
+  <meta name="description" content="2027 Mein Single Mat Rehna! Daily matchmaking challenges, 24h statuses, aur real single logon se direct chat. Signup OTP: 777777" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://thesettingclub.vercel.app/" />
+  <meta property="og:title" content="The Setting Club 👑 | Connect, Match & Chat" />
+  <meta property="og:description" content="2027 Mein Single Mat Rehna! Daily Matchmaking Challenges, Real Singles & Direct Chat. OTP: 777777 🔥" />
+  <meta property="og:image" content="https://thesettingclub.vercel.app/og-banner.png" />
+
+  <!-- Twitter / Large Card Preview -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The Setting Club 👑 | Connect, Match & Chat" />
+  <meta name="twitter:description" content="2027 Mein Single Mat Rehna! Daily Matchmaking Challenges, Real Singles & Direct Chat. OTP: 777777 🔥" />
+  <meta name="twitter:image" content="https://thesettingclub.vercel.app/og-banner.png" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -461,6 +476,9 @@
           <button type="button" onclick="openNewPostModal()" class="w-8 h-8 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center hover:bg-orange-100 transition" title="New Post">
             <i class="fa-solid fa-plus text-sm"></i>
           </button>
+          <a href="https://whatsapp.com/channel/0029Vb9bA67BVJl4FBkyUp02" target="_blank" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-100 transition" title="WhatsApp Channel">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+          </a>
           <a href="https://t.me/+JCys2tqqJ2ZiYTFl" target="_blank" class="px-2.5 py-1.5 rounded-full bg-sky-50 text-sky-600 text-[10px] font-extrabold flex items-center gap-1 hover:bg-sky-100 transition">
             <i class="fa-brands fa-telegram text-xs"></i> Telegram
           </a>
@@ -633,12 +651,23 @@
             </div>
           </div>
 
-          <a href="https://t.me/+JCys2tqqJ2ZiYTFl" target="_blank" class="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white flex items-center justify-between shadow-md active:scale-[0.98] transition">
+          <a href="https://t.me/+JCys2tqqJ2ZiYTFl" target="_blank" class="mb-3 p-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white flex items-center justify-between shadow-md active:scale-[0.98] transition">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-brands fa-telegram text-xl"></i></div>
               <div>
                 <p class="text-xs font-black">Join Official Telegram</p>
                 <p class="text-[10px] text-sky-100">@THESINGLECLUB • Daily Games</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+          </a>
+
+          <a href="https://whatsapp.com/channel/0029Vb9bA67BVJl4FBkyUp02" target="_blank" class="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 text-white flex items-center justify-between shadow-md active:scale-[0.98] transition">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-xl"></i></div>
+              <div>
+                <p class="text-xs font-black">Join Official WhatsApp Channel</p>
+                <p class="text-[10px] text-emerald-100">The Setting Club • Daily Updates</p>
               </div>
             </div>
             <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
@@ -1464,7 +1493,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       initOtpInputs();
-      syncAllData(); // Load custom logo even on login screen
+      syncAllData();
       if (currentUser) enterMainApp();
     });
   </script>
