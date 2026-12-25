@@ -1787,19 +1787,26 @@
     } catch (e) {}
   }
 
-  // 1. Photo upload (Profile tab)
-  const form = document.createElement('form');
-  form.className = 'bg-white rounded-3xl p-5 mb-4 shadow-sm border border-orange-100 space-y-3';
-  form.innerHTML = '<h3 class="text-sm font-black text-slate-800">Profile photo</h3>' +
-    '<p class="text-[11px] text-slate-500">Ye photo sabko dikhegi.</p>' +
-    '<input id="pfFile" type="file" accept="image/*" required class="w-full text-xs">' +
-    '<input id="pfPass" type="password" required placeholder="Apna password" class="w-full px-3.5 py-2.5 rounded-xl bg-orange-50/50 border border-orange-200 text-xs">' +
-    '<button class="w-full py-3 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-xs">Save photo</button>';
-  $('editName').closest('form').before(form);
+  // 1. Profile photo: avatar par camera button
+  const avatar = $('profileAvatarImg');
+  avatar.classList.add('cursor-pointer');
+  avatar.insertAdjacentHTML('afterend', '<button type="button" id="pfBtn" title="Photo badlo" aria-label="Photo badlo" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-slate-900 text-white border-2 border-white shadow flex items-center justify-center text-xs"><i class="fa-solid fa-camera"></i></button><input id="pfFile" type="file" accept="image/*" class="hidden">');
+  avatar.onclick = $('pfBtn').onclick = () => $('pfFile').click();
+
+  const box = document.createElement('div');
+  box.className = 'hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4';
+  box.innerHTML = '<form class="bg-white w-full max-w-xs rounded-3xl p-5 text-center space-y-3 shadow-2xl">' +
+    '<h3 class="font-black text-slate-900">Profile photo</h3>' +
+    '<img id="pfPreview" class="w-32 h-32 rounded-full object-cover mx-auto border-4 border-orange-100">' +
+    '<input id="pfPass" type="password" required placeholder="Confirm karne ke liye password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-center outline-none focus:border-orange-500">' +
+    '<div class="flex gap-2"><button type="button" id="pfCancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">Cancel</button>' +
+    '<button class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-xs">Save</button></div></form>';
+  document.body.appendChild(box);
+  const close = () => { box.classList.add('hidden'); $('pfFile').value = ''; $('pfPass').value = ''; newPhoto = ''; };
+  $('pfCancel').onclick = close;
 
   $('pfFile').onchange = e => {
     const file = e.target.files[0];
-    newPhoto = '';
     if (!file) return;
     const img = new Image();
     img.onload = () => {
@@ -1807,22 +1814,22 @@
       c.width = c.height = 200;
       c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 200, 200);
       newPhoto = c.toDataURL('image/jpeg', 0.8);
-      $('profileAvatarImg').src = newPhoto;
+      $('pfPreview').src = newPhoto;
+      box.classList.remove('hidden');
       URL.revokeObjectURL(img.src);
     };
     img.onerror = () => showToast('Ye photo nahi khul rahi');
     img.src = URL.createObjectURL(file);
   };
 
-  form.onsubmit = async e => {
+  box.querySelector('form').onsubmit = async e => {
     e.preventDefault();
-    if (!newPhoto) return showToast('Pehle photo chuno');
     showToast('Photo save ho rahi hai...');
     try {
       const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'savePhoto', username: currentUser.username, password: $('pfPass').value, photo: newPhoto }) });
       const d = await res.json();
       showToast(d.status === 'ok' ? 'Photo save ho gayi ✅' : d.message);
-      if (d.status === 'ok') { form.reset(); newPhoto = ''; load(); }
+      if (d.status === 'ok') { close(); load(); }
     } catch (err) { showToast('Network error'); }
   };
 
@@ -1870,7 +1877,6 @@
 
   load();
 })();
-    
     
   </script>
 </body>
