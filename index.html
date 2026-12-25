@@ -822,8 +822,9 @@
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     let currentUser = JSON.parse(localStorage.getItem('tsc_real_user') || 'null');
+    let likedPostsLocal = JSON.parse(localStorage.getItem('tsc_liked_posts') || '{}');
     let pendingUser = null;
-    let db = { logoUrl: '', posts: [], statuses: [], messages: [], requests: [], users: [], activeChallenge: null };
+    let db = { logoUrl: '', posts: [], comments: [], statuses: [], messages: [], requests: [], users: [], activeChallenge: null };
 
     let isSignupMode = false;
     let currentStatusBg = 'linear-gradient(135deg,#ff5a00,#ff2d55)';
@@ -1072,6 +1073,7 @@
         const data = await res.json();
         if (data.status === 'ok') {
           db = data;
+          if (!db.comments) db.comments = [];
           applyBrandLogo(data.logoUrl || '');
           if (currentUser) {
             renderStatuses();
@@ -1134,18 +1136,31 @@
     function openNewStatusModal() { document.getElementById('newStatusModal').classList.remove('hidden'); }
     function setStatusBg(bg) { currentStatusBg = bg; }
 
-    async function publishStatus() {
-      const text = document.getElementById('statusTextInput').value.trim();
+    // INSTANT 24H STATUS (0 Lag)
+    function publishStatus() {
+      const inp = document.getElementById('statusTextInput');
+      const text = inp.value.trim();
       if (!text) return;
-      document.getElementById('statusTextInput').value = '';
+      inp.value = '';
       closeModal('newStatusModal');
-      showToast('Sharing status...', 'fa-spinner');
-      await fetch(SCRIPT_URL, {
+
+      const tempStatus = {
+        id: 'temp_st_' + Date.now(),
+        username: currentUser.username,
+        text,
+        bg: currentStatusBg,
+        createdAt: Date.now()
+      };
+      db.statuses.unshift(tempStatus);
+      renderStatuses();
+      showToast('Status posted! Auto-expires in 24h', 'fa-clock');
+
+      fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'addStatus', username: currentUser.username, text, bg: currentStatusBg })
-      });
-      await syncAllData();
-      showToast('Status posted! Auto-expires in 24h', 'fa-clock');
+      }).then(r => r.json()).then(d => {
+        if (d && d.id) tempStatus.id = d.id;
+      }).catch(() => {});
     }
 
     function viewStatus(id) {
@@ -1170,6 +1185,7 @@
       document.getElementById('statusViewerModal').classList.add('hidden');
     }
 
+    // FEED WITH COMMENTS + 1 LIKE + MAX 3 COMMENTS
     function renderFeed() {
       document.getElementById('quickComposerAvatar').src = avatarUrl(currentUser.username);
       const list = document.getElementById('feedList');
@@ -1177,47 +1193,154 @@
         list.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-slate-400 border border-orange-100">Abhi koi post nahi hai. Pehla post share karo! 🔥</div>';
         return;
       }
-      list.innerHTML = db.posts.map(p =>
-        '<article class="bg-white rounded-3xl p-4 shadow-sm border border-orange-100">' +
-          '<div class="flex items-center justify-between mb-3">' +
-            '<div class="flex items-center gap-2.5">' +
-              '<img src="' + avatarUrl(p.username) + '" class="w-10 h-10 rounded-full object-cover border border-orange-200" />' +
-              '<div>' +
-                '<h4 class="text-sm font-black text-slate-900 leading-none">@' + escapeHtml(p.username) + '</h4>' +
-                '<p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot text-orange-400 mr-1"></i>' + escapeHtml(p.city || 'India') + ' • ' + escapeHtml(p.timestamp || '') + '</p>' +
+
+      const myLikedKey = currentUser.username + '__';
+
+      list.innerHTML = db.posts.map(p => {
+        const isLiked = !!likedPostsLocal[myLikedKey + p.id];
+        const postComments = (db.comments || []).filter(c => String(c.postId) === String(p.id));
+        const myCommentCount = postComments.filter(c => c.username === currentUser.username).length;
+
+        return (
+          '<article class="bg-white rounded-3xl p-4 shadow-sm border border-orange-100">' +
+            '<div class="flex items-center justify-between mb-3">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<img src="' + avatarUrl(p.username) + '" class="w-10 h-10 rounded-full object-cover border border-orange-200" />' +
+                '<div>' +
+                  '<h4 class="text-sm font-black text-slate-900 leading-none">@' + escapeHtml(p.username) + '</h4>' +
+                  '<p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot text-orange-400 mr-1"></i>' + escapeHtml(p.city || 'India') + ' • ' + escapeHtml(p.timestamp || '') + '</p>' +
+                '</div>' +
               '</div>' +
+              (p.username !== currentUser.username
+                ? '<button type="button" onclick="sendChatRequest(\'' + p.username + '\')" class="text-[11px] font-extrabold text-orange-600 bg-orange-50 px-3 py-1 rounded-full hover:bg-orange-100 transition">Request DM</button>'
+                : '') +
             '</div>' +
-            (p.username !== currentUser.username
-              ? '<button type="button" onclick="sendChatRequest(\'' + p.username + '\')" class="text-[11px] font-extrabold text-orange-600 bg-orange-50 px-3 py-1 rounded-full hover:bg-orange-100 transition">Request DM</button>'
-              : '') +
-          '</div>' +
-          '<p class="text-sm text-slate-800 leading-relaxed mb-3 bg-orange-50/50 p-3.5 rounded-2xl border border-orange-100/70">' + escapeHtml(p.content) + '</p>' +
-          '<div class="flex items-center gap-4">' +
-            '<button type="button" onclick="likePost(\'' + p.id + '\')" class="flex items-center gap-1.5 text-xs font-bold text-rose-500 active:scale-125 transition"><i class="fa-solid fa-heart text-base"></i> ' + (p.likes || 0) + '</button>' +
-          '</div>' +
-        '</article>'
-      ).join('');
+
+            '<p class="text-sm text-slate-800 leading-relaxed mb-3 bg-orange-50/50 p-3.5 rounded-2xl border border-orange-100/70">' + escapeHtml(p.content) + '</p>' +
+
+            '<div class="flex items-center gap-5 mb-2">' +
+              '<button type="button" onclick="likePost(\'' + p.id + '\')" class="flex items-center gap-1.5 text-xs font-bold ' + (isLiked ? 'text-rose-600' : 'text-slate-500 hover:text-rose-500') + ' active:scale-110 transition">' +
+                '<i class="' + (isLiked ? 'fa-solid' : 'fa-regular') + ' fa-heart text-base"></i> ' + (p.likes || 0) +
+              '</button>' +
+              '<button type="button" onclick="toggleCommentsBox(\'' + p.id + '\')" class="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-orange-600 transition">' +
+                '<i class="fa-regular fa-comment text-base"></i> ' + postComments.length +
+              '</button>' +
+            '</div>' +
+
+            '<div id="cmtBox_' + p.id + '" class="hidden mt-3 pt-3 border-t border-orange-100 space-y-2">' +
+              '<div class="space-y-1.5 max-h-40 overflow-y-auto">' +
+                (postComments.length
+                  ? postComments.map(c =>
+                      '<div class="bg-orange-50/60 px-3 py-1.5 rounded-xl text-xs">' +
+                        '<span class="font-extrabold text-orange-700">@' + escapeHtml(c.username) + '</span> ' +
+                        '<span class="text-slate-700">' + escapeHtml(c.text) + '</span>' +
+                      '</div>'
+                    ).join('')
+                  : '<p class="text-[11px] text-slate-400">Abhi koi comment nahi hai.</p>') +
+              '</div>' +
+              '<form onsubmit="submitComment(event, \'' + p.id + '\')" class="flex gap-2">' +
+                '<input id="cmtInput_' + p.id + '" type="text" ' + (myCommentCount >= 3 ? 'disabled placeholder="Max 3 comments limit reached"' : 'placeholder="Write a comment... (' + (3 - myCommentCount) + ' left)"') + ' class="flex-1 px-3 py-2 rounded-xl bg-orange-50/50 border border-orange-200 text-xs outline-none focus:border-orange-500 disabled:opacity-60" />' +
+                '<button type="submit" ' + (myCommentCount >= 3 ? 'disabled' : '') + ' class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white text-xs font-extrabold disabled:opacity-50">Send</button>' +
+              '</form>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
     }
 
     function openNewPostModal() { document.getElementById('newPostModal').classList.remove('hidden'); }
 
-    async function publishPost() {
-      const content = document.getElementById('newPostInput').value.trim();
+    // INSTANT POST (0 Lag)
+    function publishPost() {
+      const inp = document.getElementById('newPostInput');
+      const content = inp.value.trim();
       if (!content) return;
-      document.getElementById('newPostInput').value = '';
+      inp.value = '';
       closeModal('newPostModal');
-      showToast('Posting...', 'fa-spinner');
-      await fetch(SCRIPT_URL, {
+
+      const tempPost = {
+        id: 'temp_post_' + Date.now(),
+        username: currentUser.username,
+        city: currentUser.city || 'India',
+        content,
+        likes: 0,
+        timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+      };
+      db.posts.unshift(tempPost);
+      renderFeed();
+      renderProfile();
+      showToast('Post shared to Club Feed! 🔥');
+
+      fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'addPost', username: currentUser.username, city: currentUser.city || '', content })
-      });
-      await syncAllData();
-      showToast('Post shared to Club Feed! 🔥');
+      }).then(r => r.json()).then(d => {
+        if (d && d.id) tempPost.id = d.id;
+      }).catch(() => {});
     }
 
-    async function likePost(id) {
-      await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'likePost', id }) });
-      syncAllData();
+    // INSTANT LIKE (1 User = 1 Like + 0 Lag)
+    function likePost(id) {
+      const key = currentUser.username + '__' + id;
+      if (likedPostsLocal[key]) {
+        showToast('Aap is post ko pehle hi like kar chuke ho! ❤️', 'fa-heart');
+        return;
+      }
+
+      likedPostsLocal[key] = true;
+      localStorage.setItem('tsc_liked_posts', JSON.stringify(likedPostsLocal));
+      const post = db.posts.find(p => String(p.id) === String(id));
+      if (post) post.likes = Number(post.likes || 0) + 1;
+      renderFeed();
+
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'likePost', id })
+      }).catch(() => {});
+    }
+
+    function toggleCommentsBox(postId) {
+      const box = document.getElementById('cmtBox_' + postId);
+      if (box) box.classList.toggle('hidden');
+    }
+
+    // INSTANT COMMENT (Max 3 Comments + 0 Lag)
+    function submitComment(e, postId) {
+      e.preventDefault();
+      const inp = document.getElementById('cmtInput_' + postId);
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const myCount = (db.comments || []).filter(
+        c => String(c.postId) === String(postId) && c.username === currentUser.username
+      ).length;
+
+      if (myCount >= 3) {
+        showToast('Limit reached! Ek post par sirf 3 comments allowed hain.', 'fa-triangle-exclamation');
+        return;
+      }
+
+      inp.value = '';
+      const tempCmt = {
+        id: 'temp_' + Date.now(),
+        postId,
+        username: currentUser.username,
+        text,
+        timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      if (!db.comments) db.comments = [];
+      db.comments.push(tempCmt);
+      renderFeed();
+      const box = document.getElementById('cmtBox_' + postId);
+      if (box) box.classList.remove('hidden');
+
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'addComment', postId, username: currentUser.username, text })
+      }).then(r => r.json()).then(d => {
+        if (d && d.id) tempCmt.id = d.id;
+      }).catch(() => {});
     }
 
     function renderMatches() {
@@ -1289,18 +1412,21 @@
       }).join('');
     }
 
-    async function submitChallengeAnswer(e) {
+    // INSTANT CHALLENGE ANSWER
+    function submitChallengeAnswer(e) {
       e.preventDefault();
       const val = document.getElementById('challengeAnswerInput').value.trim();
       if (!val) return;
       currentUser.matchValue = val;
       localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
-      await fetch(SCRIPT_URL, {
+      renderMatches();
+      renderProfile();
+      showToast('Matches updated for "' + val + '" 🔥', 'fa-heart');
+
+      fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'updateUser', username: currentUser.username, matchValue: val })
-      });
-      await syncAllData();
-      showToast('Matches updated for "' + val + '" 🔥', 'fa-heart');
+      }).catch(() => {});
     }
 
     function setMatchViewMode(mode) {
@@ -1314,22 +1440,47 @@
       renderMatches();
     }
 
-    async function sendChatRequest(toUser) {
-      await fetch(SCRIPT_URL, {
+    // INSTANT CHAT REQUEST (0 Lag)
+    function sendChatRequest(toUser) {
+      const exists = db.requests.some(
+        r => r.fromUser === currentUser.username && r.toUser === toUser && r.status === 'pending'
+      );
+      if (exists) {
+        showToast('Request pehle hi bhej chuke ho! ⏳', 'fa-clock');
+        return;
+      }
+
+      const tempReq = {
+        id: 'temp_req_' + Date.now(),
+        fromUser: currentUser.username,
+        toUser,
+        status: 'pending'
+      };
+      db.requests.push(tempReq);
+      showToast('Chat request sent to @' + toUser + ' ⏳', 'fa-paper-plane');
+
+      fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'sendRequest', fromUser: currentUser.username, toUser })
-      });
-      showToast('Chat request sent to @' + toUser + ' ⏳', 'fa-paper-plane');
-      syncAllData();
+      }).then(r => r.json()).then(d => {
+        if (d && d.id) tempReq.id = d.id;
+      }).catch(() => {});
     }
 
-    async function respondReq(id, status) {
-      await fetch(SCRIPT_URL, {
+    // INSTANT REQUEST ACCEPT / DECLINE (0 Lag)
+    function respondReq(id, status) {
+      const req = db.requests.find(r => String(r.id) === String(id));
+      if (req) req.status = status;
+
+      renderMatches();
+      renderChat();
+      renderProfile();
+      showToast(status === 'accepted' ? 'Request Accepted! Chat unlocked. ✅' : 'Request declined');
+
+      fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'respondRequest', id, status })
-      });
-      showToast(status === 'accepted' ? 'Request Accepted! Chat unlocked.' : 'Request declined');
-      syncAllData();
+      }).catch(() => {});
     }
 
     function setChatFilter(filter) {
@@ -1420,7 +1571,8 @@
 
     function appendChatEmoji(emoji) { const inp = document.getElementById('chatInput'); inp.value += emoji; inp.focus(); }
 
-    async function sendChatMessage(e) {
+    // INSTANT CHAT MESSAGE (0 Lag)
+    function sendChatMessage(e) {
       e.preventDefault();
       if (!activeChatRoom) return;
       const inp = document.getElementById('chatInput');
@@ -1428,7 +1580,6 @@
       if (!text) return;
       inp.value = '';
 
-      // 1. Instant Optimistic UI — show message immediately before backend responds
       const tempMsg = {
         id: 'temp_' + Date.now(),
         room: activeChatRoom,
@@ -1440,7 +1591,6 @@
       db.messages.push(tempMsg);
       renderActiveRoomMessages();
 
-      // 2. Save to Google Sheet in the background (no UI blocking)
       fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'sendMessage', room: activeChatRoom, type: activeChatType, sender: currentUser.username, text })
@@ -1467,7 +1617,7 @@
       document.getElementById('statChats').textContent = db.requests.filter(r => r.status === 'accepted' && (r.fromUser === currentUser.username || r.toUser === currentUser.username)).length;
     }
 
-    async function saveProfile(e) {
+    function saveProfile(e) {
       e.preventDefault();
       currentUser.name = document.getElementById('editName').value.trim();
       currentUser.city = document.getElementById('editCity').value.trim();
@@ -1475,7 +1625,9 @@
       currentUser.bio = document.getElementById('editBio').value.trim();
       localStorage.setItem('tsc_real_user', JSON.stringify(currentUser));
       renderProfile();
-      await fetch(SCRIPT_URL, {
+      showToast('Profile saved successfully! ✅');
+
+      fetch(SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({
           action: 'updateUser',
@@ -1485,8 +1637,7 @@
           state: currentUser.state,
           bio: currentUser.bio
         })
-      });
-      showToast('Profile saved successfully! ✅');
+      }).catch(() => {});
     }
 
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
@@ -1499,3 +1650,4 @@
   </script>
 </body>
 </html>
+```[cite: 8]
