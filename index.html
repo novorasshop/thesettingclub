@@ -1771,6 +1771,106 @@
   if (currentUser) setTimeout(decorate, 3000);
 })();
 
+
+// The Setting Club - profile photo + user profile page
+(() => {
+  const $ = id => document.getElementById(id);
+  let people = {}, newPhoto = '';
+  const oldAvatar = avatarUrl;
+  avatarUrl = (name, bg) => (people[name] && people[name].photo) || oldAvatar(name, bg);
+
+  async function load() {
+    try {
+      const d = await (await fetch(SCRIPT_URL + '?action=socials')).json();
+      people = Object.fromEntries((d.list || []).map(u => [u.username, u]));
+      if (currentUser) { renderStatuses(); renderFeed(); renderMatches(); renderProfile(); }
+    } catch (e) {}
+  }
+
+  // 1. Photo upload (Profile tab)
+  const form = document.createElement('form');
+  form.className = 'bg-white rounded-3xl p-5 mb-4 shadow-sm border border-orange-100 space-y-3';
+  form.innerHTML = '<h3 class="text-sm font-black text-slate-800">Profile photo</h3>' +
+    '<p class="text-[11px] text-slate-500">Ye photo sabko dikhegi.</p>' +
+    '<input id="pfFile" type="file" accept="image/*" required class="w-full text-xs">' +
+    '<input id="pfPass" type="password" required placeholder="Apna password" class="w-full px-3.5 py-2.5 rounded-xl bg-orange-50/50 border border-orange-200 text-xs">' +
+    '<button class="w-full py-3 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-xs">Save photo</button>';
+  $('editName').closest('form').before(form);
+
+  $('pfFile').onchange = e => {
+    const file = e.target.files[0];
+    newPhoto = '';
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'), side = Math.min(img.width, img.height);
+      c.width = c.height = 200;
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 200, 200);
+      newPhoto = c.toDataURL('image/jpeg', 0.8);
+      $('profileAvatarImg').src = newPhoto;
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => showToast('Ye photo nahi khul rahi');
+    img.src = URL.createObjectURL(file);
+  };
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (!newPhoto) return showToast('Pehle photo chuno');
+    showToast('Photo save ho rahi hai...');
+    try {
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'savePhoto', username: currentUser.username, password: $('pfPass').value, photo: newPhoto }) });
+      const d = await res.json();
+      showToast(d.status === 'ok' ? 'Photo save ho gayi ✅' : d.message);
+      if (d.status === 'ok') { form.reset(); newPhoto = ''; load(); }
+    } catch (err) { showToast('Network error'); }
+  };
+
+  // 2. Kisi ka bhi profile page
+  const page = document.createElement('div');
+  page.className = 'hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4';
+  document.body.appendChild(page);
+
+  function openProfile(name) {
+    const u = db.users.find(x => x.username === name);
+    if (!u) return;
+    const s = people[name] || {};
+    const posts = db.posts.filter(p => p.username === name);
+    const link = (url, icon, label) => `<a href="${url}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-orange-50 text-xs font-bold"><i class="fa-brands ${icon} mr-1"></i>${label}</a>`;
+    page.innerHTML = '<div class="bg-white w-full max-w-sm max-h-full overflow-y-auto rounded-3xl p-5 text-center">' +
+      '<button type="button" data-close class="float-right text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button>' +
+      `<img src="${avatarUrl(name)}" class="w-28 h-28 rounded-full object-cover mx-auto border-4 border-orange-200">` +
+      `<h2 class="text-xl font-black mt-2">${escapeHtml(u.name || name)}</h2>` +
+      `<p class="text-xs font-bold text-orange-600">@${escapeHtml(name)}</p>` +
+      `<p class="text-xs text-slate-400">${escapeHtml([u.city, u.state].filter(Boolean).join(', '))}</p>` +
+      `<p class="text-sm mt-2">${escapeHtml(u.bio || 'Single & Ready for 2027')}</p>` +
+      '<div class="flex justify-center gap-2 mt-3">' +
+      (/^[A-Za-z0-9._]+$/.test(s.instagram) ? link('https://instagram.com/' + s.instagram, 'fa-instagram', 'Instagram') : '') +
+      (/^\d{10}$/.test(s.whatsapp) ? link('https://wa.me/91' + s.whatsapp, 'fa-whatsapp', 'WhatsApp') : '') + '</div>' +
+      (name !== currentUser.username ? '<button type="button" data-chat class="w-full mt-3 py-3 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-xs">Request Chat</button>' : '') +
+      `<h3 class="text-sm font-black mt-4 mb-2 text-left">Posts (${posts.length})</h3>` +
+      posts.map(p => `<p class="text-xs text-left bg-orange-50 rounded-xl p-3 mb-2">${escapeHtml(p.content)}</p>`).join('') + '</div>';
+    const chat = page.querySelector('[data-chat]');
+    if (chat) chat.onclick = () => sendChatRequest(name);
+    page.classList.remove('hidden');
+  }
+  page.onclick = e => { if (e.target === page || e.target.closest('[data-close]')) page.classList.add('hidden'); };
+
+  // Naam ya photo par tap karo
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#feedList, #matchedUsersList, #incomingRequestsList, #chatMessages') || e.target.closest('a, button, input')) return;
+    let el = e.target.closest('h4, p, span');
+    if (e.target.tagName === 'IMG') {
+      const card = e.target.closest('article, #matchedUsersList > div, #incomingRequestsList > div');
+      el = card && card.querySelector('h4, p');
+    }
+    const text = el ? el.textContent.trim() : '';
+    if (/^@\S+$/.test(text)) openProfile(text.slice(1));
+  });
+
+  load();
+})();
+    
     
   </script>
 </body>
