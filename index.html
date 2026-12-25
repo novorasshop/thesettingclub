@@ -1647,6 +1647,131 @@
       syncAllData();
       if (currentUser) enterMainApp();
     });
+
+    // The Setting Club - naye features (index.html ke saath rakho)
+(() => {
+  const $ = id => document.getElementById(id);
+  const post = b => fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(b) }).then(r => r.json());
+  const blocked = () => JSON.parse(localStorage.getItem('tsc_blocked') || '[]');
+  const inputCls = 'w-full px-3.5 py-2.5 rounded-xl bg-orange-50/50 border border-orange-200 text-xs font-semibold outline-none focus:border-orange-500';
+  const btnCls = 'w-full text-left px-4 py-3 rounded-xl hover:bg-orange-50 text-sm font-bold text-slate-800';
+  let socials = {};
+
+  // 1. Instagram / WhatsApp connect (Edit Profile)
+  const social = document.createElement('form');
+  social.className = 'bg-white rounded-3xl p-5 mt-4 shadow-sm border border-orange-100 space-y-3';
+  social.innerHTML = '<h3 class="text-sm font-black text-slate-800">Instagram / WhatsApp connect</h3>' +
+    '<p class="text-[11px] text-slate-500">Jo bharoge wo sab members ko dikhega. Hatane ke liye khali chhodo.</p>' +
+    `<input id="snInsta" placeholder="Instagram username (bina @)" class="${inputCls}">` +
+    `<input id="snWa" type="tel" maxlength="10" placeholder="WhatsApp number (10 digit)" class="${inputCls}">` +
+    `<input id="snPass" type="password" required placeholder="Apna password" class="${inputCls}">` +
+    '<button class="w-full py-3 rounded-xl bg-gradient-to-r from-[#ff5a00] to-[#ff2d55] text-white font-extrabold text-xs">Save links</button>';
+  $('editName').closest('form').after(social);
+  social.onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const d = await post({ action: 'saveSocial', username: currentUser.username, password: $('snPass').value,
+        instagram: $('snInsta').value.trim().replace(/^@/, ''), whatsapp: $('snWa').value.trim() });
+      showToast(d.status === 'ok' ? 'Links save ho gaye ✅' : d.message);
+      if (d.status === 'ok') { $('snPass').value = ''; loadSocials(); }
+    } catch (err) { showToast('Network error'); }
+  };
+
+  function decorate() {
+    ['feedList', 'matchedUsersList'].forEach(id => {
+      $(id).querySelectorAll('h4').forEach(h => {
+        const user = h.textContent.trim().slice(1);
+        const card = h.closest('article') || h.closest('.shadow-sm');
+        if (blocked().includes(user)) { card.style.display = 'none'; return; }
+        const s = socials[user];
+        if (id !== 'matchedUsersList' || !s || h.querySelector('a')) return;
+        const link = (url, icon) => ` <a href="${url}" target="_blank" rel="noopener"><i class="fa-brands ${icon}"></i></a>`;
+        if (/^[A-Za-z0-9._]+$/.test(s.instagram)) h.insertAdjacentHTML('beforeend', link('https://instagram.com/' + s.instagram, 'fa-instagram text-pink-600'));
+        if (/^\d{10}$/.test(s.whatsapp)) h.insertAdjacentHTML('beforeend', link('https://wa.me/91' + s.whatsapp, 'fa-whatsapp text-emerald-600'));
+      });
+    });
+  }
+  const oldFeed = renderFeed, oldMatches = renderMatches, oldRoom = openChatRoom;
+  renderFeed = () => { oldFeed(); decorate(); };
+  renderMatches = () => { oldMatches(); decorate(); };
+  openChatRoom = (a, b, c) => { oldRoom(a, b, c); $('roomSubtitle').textContent = ''; }; // nakli "Online" hataya
+
+  async function loadSocials() {
+    try {
+      const d = await (await fetch(SCRIPT_URL + '?action=socials')).json();
+      socials = Object.fromEntries((d.list || []).map(u => [u.username, u]));
+      const mine = currentUser && socials[currentUser.username];
+      if (mine) { $('snInsta').value = mine.instagram; $('snWa').value = mine.whatsapp; }
+      if (currentUser) decorate();
+    } catch (e) {}
+  }
+
+  // 2. Three-line settings menu
+  const menu = document.createElement('div');
+  menu.className = 'hidden fixed inset-0 z-50 bg-black/50 flex justify-end';
+  menu.innerHTML = '<div class="bg-white w-72 h-full p-4 overflow-y-auto"><h3 class="font-black text-lg mb-3">Settings</h3><div id="menuList"></div><p id="menuInfo" class="text-xs text-slate-600 mt-3 px-2"></p></div>';
+  document.body.appendChild(menu);
+  menu.onclick = e => { if (e.target === menu) menu.classList.add('hidden'); };
+
+  function item(label, fn) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = btnCls; b.textContent = label; b.onclick = fn;
+    $('menuList').appendChild(b);
+  }
+  const info = t => { $('menuInfo').textContent = t; };
+  const askUser = q => (prompt(q) || '').trim().replace(/^@/, '').toLowerCase();
+
+  item('Edit profile', () => { menu.classList.add('hidden'); switchAppTab('Profile'); });
+  item('Report user', async () => {
+    const against = askUser('Kis username ko report karna hai?');
+    const reason = against && prompt('Wajah likho:');
+    if (!reason) return;
+    try { await post({ action: 'report', from: currentUser.username, against, reason }); info('Report bhej di gayi.'); }
+    catch (e) { info('Report nahi gayi, dobara try karo.'); }
+  });
+  item('Block / unblock user', () => {
+    const u = askUser('Username (abhi blocked: ' + (blocked().join(', ') || 'koi nahi') + ')');
+    if (!u) return;
+    const list = blocked();
+    localStorage.setItem('tsc_blocked', JSON.stringify(list.includes(u) ? list.filter(x => x !== u) : [...list, u]));
+    renderFeed(); renderMatches(); info(list.includes(u) ? u + ' unblock ho gaya' : u + ' ki posts aur match card chhup gaye');
+  });
+  item('Privacy policy', () => info('Hum naam, phone, city, state, profile, posts aur chats Google Sheet me save karte hain, sirf app chalane ke liye. Data delete karwane ke liye official Telegram par message karo.'));
+  item('Terms', () => info('Sirf 18+ ke liye. Gaali, harassment, fake profile aur paise maangna mana hai. Niyam todne par account hata diya jayega.'));
+  item('Log out', logoutUser);
+
+  const bars = document.createElement('button');
+  bars.type = 'button'; bars.title = 'Settings';
+  bars.className = 'w-8 h-8 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center';
+  bars.innerHTML = '<i class="fa-solid fa-bars text-sm"></i>';
+  bars.onclick = () => { info(''); menu.classList.remove('hidden'); };
+  document.querySelector('#mainApp header > div:last-child').appendChild(bars);
+
+  // 3. 18+ confirmation
+  $('signupFields').insertAdjacentHTML('beforeend', '<label class="flex gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" id="age18"> Meri umar 18+ hai aur mujhe Terms manzoor hain (18+, koi harassment ya fake profile nahi)</label>');
+  document.addEventListener('submit', e => {
+    if (e.target.id === 'authForm' && isSignupMode && !$('age18').checked) {
+      e.preventDefault(); e.stopPropagation();
+      $('authErrorMsg').textContent = '18+ wala box tick karo!';
+    }
+  }, true);
+
+  // 4. Chat aur requests auto refresh (har 8 sec)
+  setInterval(async () => {
+    if (!currentUser || document.hidden || $('tabChat').classList.contains('hidden')) return;
+    try {
+      const d = await (await fetch(SCRIPT_URL + '?action=getAll')).json();
+      if (d.status !== 'ok') return;
+      db.messages = d.messages; db.requests = d.requests;
+      if (activeChatRoom) renderActiveRoomMessages(); else renderChat();
+    } catch (e) {}
+  }, 8000);
+
+  loadSocials();
+  if (currentUser) setTimeout(decorate, 3000);
+})();
+
+    
   </script>
 </body>
 </html>
